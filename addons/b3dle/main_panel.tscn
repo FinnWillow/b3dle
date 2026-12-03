@@ -1,5 +1,25 @@
 [gd_scene format=3 uid="uid://gsqrf64arsvj"]
 
+[ext_resource type="Script" uid="uid://bse331pa5bgbb" path="res://addons/b3dle/scene_controller.gd" id="1_dcebi"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_7o81i"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_11qa5"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 4
+expand_margin_left = 8.0
+expand_margin_top = 8.0
+expand_margin_right = 8.0
+expand_margin_bottom = 8.0
+
 [node name="Main Panel" type="Control" unique_id=551977085]
 layout_mode = 3
 anchors_preset = 15
@@ -9,18 +29,63 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+mouse_filter = 2
 
-[node name="Hello" type="Label" parent="." unique_id=844417356]
+[node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283 node_paths=PackedStringArray("camera")]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -47.5
-offset_top = -11.5
-offset_right = 47.5
-offset_bottom = 11.5
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "Hello World!"
+focus_mode = 2
+stretch = true
+script = ExtResource("1_dcebi")
+camera = NodePath("View/3D world/Camera")
+cam_sensitivity = 5.0
+
+[node name="View" type="SubViewport" parent="View Container" unique_id=198721509]
+handle_input_locally = false
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="3D world" type="Node3D" parent="View Container/View" unique_id=1285589560]
+
+[node name="Camera" type="Camera3D" parent="View Container/View/3D world" unique_id=459624679]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="View Container/View/3D world" unique_id=7744701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.50675523, -2.634567)
+mesh = SubResource("BoxMesh_7o81i")
+
+[node name="Cheat Sheet Panel" type="PanelContainer" parent="." unique_id=1537910508]
+propagate_maximum_size = false
+layout_mode = 1
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 496.0
+offset_bottom = 303.0
+mouse_filter = 2
+
+[node name="Background" type="Panel" parent="Cheat Sheet Panel" unique_id=316406622]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_11qa5")
+
+[node name="Text" type="RichTextLabel" parent="Cheat Sheet Panel" unique_id=1877254875]
+layout_mode = 2
+mouse_filter = 2
+text = "Welcome to B3DLE (Better 3D Level Editor)!
+
+Cheat sheet:
+	[ Tab ]								Enter / Exit edit mode
+	[ WASD ]							Move in edit mode
+	[ 1/2/3/4 ]						Select / Move / Rotate / Scale Modes
+	[ E ]									Quick Select Menu
+	[ Scroll Up/Down ]		Select next/previous hotbar item
+	[ Left Click ]					Mode action
+	[ Right Click ]					Selection settings
+	[ ~ ]									Hide this panel"
+scroll_active = false
+autowrap_mode = 0
+autowrap_trim_flags = 0
+vertical_alignment = 1

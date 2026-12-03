@@ -3,22 +3,42 @@ extends EditorPlugin
 
 const MAIN_PANEL_PKS: PackedScene = preload("res://addons/b3dle/main_panel.tscn")
 var main_panel: Control
+var viewport: SubViewportContainer
+var cam: Camera3D
+var cheat_sheet: Control
 
 func _enter_tree() -> void:
+	# instantiate the panel
 	main_panel = MAIN_PANEL_PKS.instantiate()
 	EditorInterface.get_editor_main_screen().add_child(main_panel)
+
+	# grab needed references
+	viewport = main_panel.find_child("View Container")
+	cam = main_panel.find_child("Camera")
+	cheat_sheet = main_panel.find_child("Cheat Sheet Panel")
+	
+	# finnish
 	_make_visible(false)
 
 func _exit_tree() -> void:
-	if (main_panel):
-		main_panel.queue_free()
+	if (!main_panel): return
+	main_panel.queue_free()
+
 
 func _has_main_screen() -> bool:
 	return true
 
 func _make_visible(visible: bool) -> void:
-	if (main_panel):
-		main_panel.visible = visible
+	# handle the main panel
+	if not main_panel: return
+	main_panel.visible = visible
+
+	# handle the viewport focus grab.
+	if viewport and visible:
+		viewport.grab_focus()
+		return
+		
+
 
 func _get_plugin_name() -> String:
 	return "Level Editor"

@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bse331pa5bgbb" path="res://addons/b3dle/scene_controller.gd" id="1_dcebi"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_7o81i"]
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_11qa5"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -42,7 +40,6 @@ focus_mode = 2
 stretch = true
 script = ExtResource("1_dcebi")
 camera = NodePath("View/3D world/Camera")
-cam_sensitivity = 5.0
 
 [node name="View" type="SubViewport" parent="View Container" unique_id=198721509]
 handle_input_locally = false
@@ -52,10 +49,6 @@ render_target_update_mode = 4
 [node name="3D world" type="Node3D" parent="View Container/View" unique_id=1285589560]
 
 [node name="Camera" type="Camera3D" parent="View Container/View/3D world" unique_id=459624679]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="View Container/View/3D world" unique_id=7744701]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.50675523, -2.634567)
-mesh = SubResource("BoxMesh_7o81i")
 
 [node name="Cheat Sheet Panel" type="PanelContainer" parent="." unique_id=1537910508]
 propagate_maximum_size = false

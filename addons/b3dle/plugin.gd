@@ -38,8 +38,6 @@ func _make_visible(visible: bool) -> void:
 		viewport.grab_focus()
 		return
 		
-
-
 func _get_plugin_name() -> String:
 	return "Level Editor"
 

@@ -1,18 +1,5 @@
 const EYE_EPS = 0.000001
 
-static func fnv_hash(source: String) -> int:
-    if not source: return INF
-
-    const FNV_OFFSET_BASIS = 0xcbf29ce484222325
-    const FNV_PRIME = 0x100000001b3
-    
-    var hash = FNV_OFFSET_BASIS
-    for i in range(source.length()):
-        hash *= FNV_PRIME
-        hash ^= source[i]
-    
-    return hash
-
 static func flatten(axis: Vector3, source: Vector3) -> Vector3:
     require(axis)
     return source.slide(axis.normalized())

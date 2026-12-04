@@ -5,6 +5,7 @@ const MAIN_PANEL_PKS: PackedScene = preload("res://addons/b3dle/main_panel.tscn"
 var main_panel: Control
 var viewport: SubViewportContainer
 var cam: Camera3D
+var preview: Node3D
 var cheat_sheet: Control
 
 func _enter_tree() -> void:
@@ -15,7 +16,11 @@ func _enter_tree() -> void:
 	# grab needed references
 	viewport = main_panel.find_child("View Container")
 	cam = main_panel.find_child("Camera")
+	preview = main_panel.find_child("3D World")
 	cheat_sheet = main_panel.find_child("Cheat Sheet Panel")
+
+	# camera settings
+	cam.cull_mask |= 1 << 25
 	
 	# finnish
 	_make_visible(false)
@@ -32,6 +37,11 @@ func _make_visible(visible: bool) -> void:
 	# handle the main panel
 	if not main_panel: return
 	main_panel.visible = visible
+
+	# handle the plugin world
+	if preview:
+		preview.visible = visible
+
 
 	# handle the viewport focus grab.
 	if viewport and visible:

@@ -11,6 +11,7 @@ const Util = preload("res://addons/b3dle/util.gd")
 
 const Box = preload("res://addons/b3dle/box.tscn")
 const FRAME_STEP = 60.0 / 10000.0
+const MAX_CAST_DIST = 1000.0
 
 var plugin: EditorPlugin
 var undo: EditorUndoRedoManager
@@ -98,9 +99,9 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key: Key = event.physical_keycode
 		if event.is_pressed() and not event.is_echo():
+			if key == KEY_ESCAPE: is_in_edit_mode = false
 			if key == KEY_QUOTELEFT: is_in_edit_mode = !is_in_edit_mode
 			if key == KEY_H: cheat_sheet.visible = !cheat_sheet.visible
-			if key == KEY_ESCAPE: is_in_edit_mode = false
 			if key == KEY_W: is_forward = true
 			if key == KEY_S: is_backward = true
 			if key == KEY_A: is_leftward = true
@@ -108,6 +109,7 @@ func _gui_input(event: InputEvent) -> void:
 			if key == KEY_SPACE: is_upward = true
 			if key == KEY_CTRL: is_control = true
 			if key == KEY_SHIFT: is_downward = true
+			if key == KEY_R or key == KEY_DELETE: delete_prop()
 
 		if event.is_released():
 			if key == KEY_W: is_forward = false
@@ -149,18 +151,24 @@ func _gui_input(event: InputEvent) -> void:
 		if cam_fly_speed < 1:
 			cam_fly_speed = 1
 
-func place_prop():
-	var from = camera.global_position
-	var to = -camera.global_basis.z
-
-	var querry = PhysicsRayQueryParameters3D.create(from, from + to * 1000.0)
+func cast(from, dir, dist) -> Dictionary:
+	var querry = PhysicsRayQueryParameters3D.create(from, from + dir * dist)
 	var out = camera.get_world_3d().direct_space_state.intersect_ray(querry)
-	
-	
-	var goes = from + to * ghost_distance
+	return out
+
+func cast_crosshair():
+	var from = camera.global_position
+	var out = cast(from, -camera.global_basis.z, MAX_CAST_DIST)
+	return out
+
+func place_prop():
+	var out = cast_crosshair()
+	var goes = camera.global_position + (-camera.global_basis.z * ghost_distance)
 	if out: goes = out["position"] + out["normal"] * 0.5
 
 	var root = EditorInterface.get_edited_scene_root()
+	if not root: return
+
 	undo.create_action("Place box")
 	var box_inst = Box.instantiate()
 	undo.add_do_method(root, "add_child", box_inst)
@@ -168,6 +176,25 @@ func place_prop():
 	undo.add_do_property(box_inst, "global_position", goes)
 	undo.add_do_reference(box_inst)
 	undo.add_undo_method(root, "remove_child", box_inst)
+	undo.commit_action()
+
+func delete_prop():
+	if not is_in_edit_mode: return
+
+	var out = cast_crosshair()
+	if not out: return
+
+	var box: Node = out["collider"]
+	if box.scene_file_path != Box.resource_path: return
+
+	var root = EditorInterface.get_edited_scene_root()
+	if not root: return
+
+	undo.create_action("Remove box")
+	undo.add_do_method(root, "remove_child", box)
+	undo.add_undo_reference(box)
+	undo.add_undo_method(root, "add_child", box)
+	undo.add_undo_property(box, "owner", root)
 	undo.commit_action()
 
 func reset_flags():

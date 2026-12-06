@@ -13,6 +13,12 @@
 
 # Milestone 2:
 
+- [ ] IMPORTANT (Do this before the rest of M2) REFACTOR:
+	* [ ] Break apart the plugin.gd and scene_controller.gd into smaller more organized parts
+	* [ ] Create proper systems for things like input, placing and breaking cubes, etc.
+	* Note: Keep scalability and ease of work in mind. you dont want adding a new feature to be a pain.
+	* [ ] Reorganize the folder structure inside the b3dle folder
+
 - [ ] Hotbar
 - [ ] Move, Rotate, Scale
 	* [ ] Cube is resided through its mesh and collision size, not node scale.

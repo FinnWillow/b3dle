@@ -38,7 +38,7 @@ render_target_update_mode = 4
 [node name="3D World" type="Node3D" parent="View Container/View" unique_id=1285589560]
 
 [node name="Camera" type="Camera3D" parent="View Container/View/3D World" unique_id=459624679]
-transform = Transform3D(0.76246387, 0.30469945, -0.5707952, 0, 0.88217616, 0.47091958, 0.6470308, -0.35905915, 0.6726275, -4.1672397, 2.6906414, 4.0160336)
+transform = Transform3D(0.70710677, -0.1830127, 0.68301266, 0, 0.9659258, 0.25881904, -0.70710677, -0.1830127, 0.68301266, 4, 2, 4)
 
 [node name="Cheat Sheet Panel" type="PanelContainer" parent="." unique_id=1537910508]
 propagate_maximum_size = false

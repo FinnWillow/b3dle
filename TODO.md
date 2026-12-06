@@ -1,3 +1,18 @@
+
+# Now:
+
+- [x] fix indentation
+- [x] readme and roadmap
+- [ ] Basic CRUD:
+	- [ ] 0. Change the fly camera controlls to match the new scheme
+	- [ ] 1. Create; right click places a hard-coded box prop where the crosshair ray hits
+	- [ ] 2. Save/Reload test: check that it all survives
+	- [ ] 3. Delete: R and DEL keybinds that delete the box under the cursor
+	- [ ] 4. Select: left-click selects the box in the node tree and inspector
+	- [ ] 5. Ghost box.
+
+
+
 # Bugs:
 - [x] the cheat sheet panel looks different in the inspector compared to in the actual level editor.
 - [x] text in that panel is outdated.

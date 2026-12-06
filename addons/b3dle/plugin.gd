@@ -2,8 +2,10 @@
 extends EditorPlugin
 
 const MAIN_PANEL_PKS: PackedScene = preload("res://addons/b3dle/main_panel.tscn")
+const scene_controller = preload("res://addons/b3dle/scene_controller.gd")
 var main_panel: Control
 var viewport: SubViewportContainer
+var controller: scene_controller
 var cam: Camera3D
 var preview: Node3D
 var cheat_sheet: Control
@@ -15,6 +17,8 @@ func _enter_tree() -> void:
 
 	# grab needed references
 	viewport = main_panel.find_child("View Container")
+	controller = viewport
+	controller.plugin = self
 	cam = main_panel.find_child("Camera")
 	preview = main_panel.find_child("3D World")
 	cheat_sheet = main_panel.find_child("Cheat Sheet Panel")

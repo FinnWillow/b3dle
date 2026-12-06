@@ -29,6 +29,7 @@ camera = NodePath("View/3D World/Camera")
 cheat_sheet = NodePath("../Cheat Sheet Panel")
 cam_speed_label = NodePath("../Cam Speed Label")
 cam_fly_speed = 6.0
+ghost_distance = null
 
 [node name="View" type="SubViewport" parent="View Container" unique_id=198721509]
 handle_input_locally = false
@@ -83,6 +84,7 @@ autowrap_trim_flags = 0
 vertical_alignment = 1
 
 [node name="Cam Speed Label" type="RichTextLabel" parent="." unique_id=126278202]
+visible = false
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5

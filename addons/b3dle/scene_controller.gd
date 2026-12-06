@@ -7,8 +7,13 @@ const Util = preload("res://addons/b3dle/util.gd")
 @export var cam_speed_label: RichTextLabel 
 @export var cam_fly_speed: float = 3
 @export var cam_sensitivity: float = 1
+@export var ghost_distance: float = 5
 
+const Box = preload("res://addons/b3dle/box.tscn")
 const FRAME_STEP = 60.0 / 10000.0
+
+var plugin: EditorPlugin
+var undo: EditorUndoRedoManager
 
 var is_in_edit_mode: bool
 var is_forward: bool
@@ -33,6 +38,9 @@ func _ready() -> void:
 	focus_exited.connect(reset_flags)
 
 func _process(delta: float) -> void:
+	if plugin and not undo:
+		undo = plugin.get_undo_redo()
+
 	if not is_in_edit_mode:
 		return
 	
@@ -126,16 +134,41 @@ func _gui_input(event: InputEvent) -> void:
 			camera.rotation = Vector3(cam_pitch, cam_yaw, 0) * FRAME_STEP * cam_sensitivity
 
 	elif event is InputEventMouseButton:
-		if is_in_edit_mode and is_control and event.is_pressed():
-			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		var bindex = event.button_index
+		if is_in_edit_mode and event.is_pressed():
+			if is_control and bindex == MOUSE_BUTTON_WHEEL_UP:
 				scrolled = true
 				cam_fly_speed *= 1.1
-			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			if is_control and bindex == MOUSE_BUTTON_WHEEL_DOWN:
 				scrolled = true
 				cam_fly_speed /= 1.1
 
+			if bindex == MOUSE_BUTTON_RIGHT:
+				place_prop()
+
 		if cam_fly_speed < 1:
 			cam_fly_speed = 1
+
+func place_prop():
+	var from = camera.global_position
+	var to = -camera.global_basis.z
+
+	var querry = PhysicsRayQueryParameters3D.create(from, from + to * 1000.0)
+	var out = camera.get_world_3d().direct_space_state.intersect_ray(querry)
+	
+	
+	var goes = from + to * ghost_distance
+	if out: goes = out["position"] + out["normal"] * 0.5
+
+	var root = EditorInterface.get_edited_scene_root()
+	undo.create_action("Place box")
+	var box_inst = Box.instantiate()
+	undo.add_do_method(root, "add_child", box_inst)
+	undo.add_do_property(box_inst, "owner", root)
+	undo.add_do_property(box_inst, "global_position", goes)
+	undo.add_do_reference(box_inst)
+	undo.add_undo_method(root, "remove_child", box_inst)
+	undo.commit_action()
 
 func reset_flags():
 	is_in_edit_mode = false

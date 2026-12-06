@@ -4,8 +4,8 @@ const Util = preload("res://addons/b3dle/util.gd")
 
 @export var camera: Camera3D
 @export var cheat_sheet: Control
-@export var cam_normal_speed: float = 3
-@export var cam_sprint_speed: float = 6
+@export var cam_speed_label: RichTextLabel 
+@export var cam_fly_speed: float = 3
 @export var cam_sensitivity: float = 1
 
 const FRAME_STEP = 60.0 / 10000.0
@@ -17,12 +17,15 @@ var is_leftward: bool
 var is_rightward: bool
 var is_upward: bool
 var is_downward: bool
-var is_sprint: bool
+var is_control: bool
+var scrolled: bool
 
-var cam_speed: float = cam_normal_speed
+var cam_speed: float = cam_fly_speed
+var last_cam_speed: float
 var cam_pitch: float
 var cam_velocoty: Vector3
 var cam_yaw: float
+var cam_speed_label_tween: Tween
 
 const HOR_PLANE: Vector3 = Vector3(1, 0, 1)
 
@@ -36,10 +39,15 @@ func _process(delta: float) -> void:
 	var basis: Basis = camera.global_transform.basis
 	var target_vel: Vector3 = Vector3.ZERO
 
-	if is_sprint:
-		cam_speed = cam_sprint_speed
+	if scrolled or not is_control:
+		cam_speed = cam_fly_speed
 	else:
-		cam_speed = cam_normal_speed
+		cam_speed = cam_fly_speed / 2.0
+
+	if cam_speed != last_cam_speed:
+		show_speed_label()
+
+	last_cam_speed = cam_speed
 
 	if is_forward:
 		target_vel -= basis.z.slide(Vector3.UP).normalized() * cam_speed
@@ -61,11 +69,22 @@ func _process(delta: float) -> void:
 	
 	camera.global_position += cam_velocoty * delta
 
-	if is_downward:
+	if is_downward and not is_control:
 		camera.global_position -= Vector3.UP * cam_speed * delta
 
 	if is_upward:
 		camera.global_position += Vector3.UP * cam_speed * delta
+
+func show_speed_label():
+	cam_speed_label.visible = true
+	cam_speed_label.text = "Camera Speed: %.1f" % cam_speed
+	cam_speed_label.modulate.a = 1
+	if cam_speed_label_tween:
+		cam_speed_label_tween.kill()
+	cam_speed_label_tween = create_tween()
+	cam_speed_label_tween.tween_interval(3.0)
+	cam_speed_label_tween.tween_property(cam_speed_label, "modulate:a", 0.0, 0.5)
+	cam_speed_label_tween.tween_callback(cam_speed_label.hide)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventKey:
@@ -79,8 +98,8 @@ func _gui_input(event: InputEvent) -> void:
 			if key == KEY_A: is_leftward = true
 			if key == KEY_D: is_rightward = true
 			if key == KEY_SPACE: is_upward = true
-			if key == KEY_CTRL: is_downward = true
-			if key == KEY_SHIFT: is_sprint = true
+			if key == KEY_CTRL: is_control = true
+			if key == KEY_SHIFT: is_downward = true
 
 		if event.is_released():
 			if key == KEY_W: is_forward = false
@@ -88,8 +107,8 @@ func _gui_input(event: InputEvent) -> void:
 			if key == KEY_A: is_leftward = false
 			if key == KEY_D: is_rightward = false
 			if key == KEY_SPACE: is_upward = false
-			if key == KEY_CTRL: is_downward = false
-			if key == KEY_SHIFT: is_sprint = false
+			if key == KEY_CTRL: is_control = false; scrolled = false;
+			if key == KEY_SHIFT: is_downward = false
 
 		if is_in_edit_mode:
 			accept_event()
@@ -106,13 +125,27 @@ func _gui_input(event: InputEvent) -> void:
 			cam_pitch = clamp(cam_pitch, -256.0, 256.0)
 			camera.rotation = Vector3(cam_pitch, cam_yaw, 0) * FRAME_STEP * cam_sensitivity
 
+	elif event is InputEventMouseButton:
+		if is_in_edit_mode and is_control and event.is_pressed():
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				scrolled = true
+				cam_fly_speed *= 1.1
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				scrolled = true
+				cam_fly_speed /= 1.1
+
+		if cam_fly_speed < 1:
+			cam_fly_speed = 1
+
 func reset_flags():
+	is_in_edit_mode = false
 	is_forward = false
 	is_backward = false
 	is_leftward = false
 	is_rightward = false
 	is_upward = false
 	is_downward = false
-	is_sprint = false
+	is_control = false
+	scrolled = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	cam_velocoty = Vector3.ZERO

@@ -15,7 +15,7 @@ size_flags_vertical = 3
 mouse_filter = 2
 theme = ExtResource("1_1kv6b")
 
-[node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283 node_paths=PackedStringArray("camera", "cheat_sheet")]
+[node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283 node_paths=PackedStringArray("camera", "cheat_sheet", "cam_speed_label")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,8 +27,8 @@ stretch = true
 script = ExtResource("1_dcebi")
 camera = NodePath("View/3D World/Camera")
 cheat_sheet = NodePath("../Cheat Sheet Panel")
-cam_normal_speed = 4.5
-cam_sprint_speed = 9.0
+cam_speed_label = NodePath("../Cam Speed Label")
+cam_fly_speed = 6.0
 
 [node name="View" type="SubViewport" parent="View Container" unique_id=198721509]
 handle_input_locally = false
@@ -80,4 +80,27 @@ fit_content = true
 scroll_active = false
 autowrap_mode = 0
 autowrap_trim_flags = 0
+vertical_alignment = 1
+
+[node name="Cam Speed Label" type="RichTextLabel" parent="." unique_id=126278202]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -60.0
+offset_top = -72.0
+offset_right = 59.5
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+bbcode_enabled = true
+text = "Cam Speed: X"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+autowrap_trim_flags = 0
+horizontal_alignment = 1
 vertical_alignment = 1

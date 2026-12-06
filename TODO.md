@@ -3,13 +3,13 @@
 
 - [x] fix indentation
 - [x] readme and roadmap
-- [ ] Basic CRUD:
+- [x] Basic CRUD:
 	- [x] 0. Change the fly camera controlls to match the new scheme
 	- [x] 1. Create: right click places a hard-coded box prop where the crosshair ray hits
 	- [x] 2. Save/Reload test: check that it all survives
-	- [ ] 3. Delete: R and DEL keybinds that delete the box under the cursor
-	- [ ] 4. Select: left-click selects the box in the node tree and inspector
-	- [ ] 5. Ghost box.
+	- [x] 3. Delete: R and DEL keybinds that delete the box under the cursor
+	- [x] 4. Select: left-click selects the box in the node tree and inspector
+	- [x] 5. Ghost box.
 
 
 

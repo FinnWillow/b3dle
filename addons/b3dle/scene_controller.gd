@@ -2,6 +2,7 @@
 extends SubViewportContainer
 const Util = preload("res://addons/b3dle/util.gd")
 
+@export var prev_world: Node3D
 @export var camera: Camera3D
 @export var cheat_sheet: Control
 @export var cam_speed_label: RichTextLabel 
@@ -32,11 +33,17 @@ var cam_pitch: float
 var cam_velocoty: Vector3
 var cam_yaw: float
 var cam_speed_label_tween: Tween
+var ghost: StaticBody3D
 
 const HOR_PLANE: Vector3 = Vector3(1, 0, 1)
 
 func _ready() -> void:
 	focus_exited.connect(reset_flags)
+	ghost = Box.instantiate()
+	prev_world.add_child(ghost)
+	ghost.global_position = where_prop_goes()
+	ghost.collision_layer = 0
+	ghost.visible = false
 
 func _process(delta: float) -> void:
 	if plugin and not undo:
@@ -84,6 +91,10 @@ func _process(delta: float) -> void:
 	if is_upward:
 		camera.global_position += Vector3.UP * cam_speed * delta
 
+	if ghost.visible:
+		ghost.global_position = where_prop_goes()
+
+
 func show_speed_label():
 	cam_speed_label.visible = true
 	cam_speed_label.text = "Camera Speed: %.1f" % cam_speed
@@ -110,6 +121,7 @@ func _gui_input(event: InputEvent) -> void:
 			if key == KEY_CTRL: is_control = true
 			if key == KEY_SHIFT: is_downward = true
 			if key == KEY_R or key == KEY_DELETE: delete_prop()
+			if key == KEY_U: ghost.visible = !ghost.visible
 
 		if event.is_released():
 			if key == KEY_W: is_forward = false
@@ -164,20 +176,21 @@ func cast_crosshair():
 	var out = cast(from, -camera.global_basis.z, MAX_CAST_DIST)
 	return out
 
-func place_prop():
+func where_prop_goes():
 	var out = cast_crosshair()
 	var goes = camera.global_position + (-camera.global_basis.z * ghost_distance)
 	if out: goes = out["position"] + out["normal"] * 0.5
+	return goes
 
+func place_prop():
 	var root = EditorInterface.get_edited_scene_root()
 	if not root: return
 
 	undo.create_action("Place box")
 	var box_inst = Box.instantiate()
-	undo.add_do_method(root, "add_child", box_inst)
+	undo.add_do_method(root, "add_child", box_inst, true)
 	undo.add_do_property(box_inst, "owner", root)
-	undo.add_do_property(box_inst, "global_position", goes)
-	undo.add_do_property(box_inst, "name", box_inst.name)
+	undo.add_do_property(box_inst, "global_position", where_prop_goes())
 	undo.add_do_reference(box_inst)
 	undo.add_undo_method(root, "remove_child", box_inst)
 	undo.commit_action()
@@ -212,7 +225,6 @@ func select_prop():
 	sel.clear()
 	sel.add_node(col)
 
-
 func reset_flags():
 	is_in_edit_mode = false
 	is_forward = false
@@ -223,5 +235,6 @@ func reset_flags():
 	is_downward = false
 	is_control = false
 	scrolled = false
+	ghost.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	cam_velocoty = Vector3.ZERO

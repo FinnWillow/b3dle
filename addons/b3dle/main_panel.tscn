@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://ckk3xufscpaei" path="res://addons/b3dle/theme.tres" id="1_1kv6b"]
 [ext_resource type="Script" uid="uid://bse331pa5bgbb" path="res://addons/b3dle/scene_controller.gd" id="1_dcebi"]
+[ext_resource type="PackedScene" uid="uid://7drn1i0ufpsb" path="res://addons/b3dle/cursor.tscn" id="3_on32q"]
 
 [node name="Main Panel" type="Control" unique_id=551977085]
 layout_mode = 3
@@ -15,7 +16,7 @@ size_flags_vertical = 3
 mouse_filter = 2
 theme = ExtResource("1_1kv6b")
 
-[node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283 node_paths=PackedStringArray("camera", "cheat_sheet", "cam_speed_label")]
+[node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283 node_paths=PackedStringArray("prev_world", "camera", "cheat_sheet", "cam_speed_label")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,11 +26,11 @@ grow_vertical = 2
 focus_mode = 2
 stretch = true
 script = ExtResource("1_dcebi")
+prev_world = NodePath("View/3D World")
 camera = NodePath("View/3D World/Camera")
 cheat_sheet = NodePath("../Cheat Sheet Panel")
 cam_speed_label = NodePath("../Cam Speed Label")
 cam_fly_speed = 6.0
-ghost_distance = null
 
 [node name="View" type="SubViewport" parent="View Container" unique_id=198721509]
 handle_input_locally = false
@@ -106,3 +107,7 @@ autowrap_mode = 0
 autowrap_trim_flags = 0
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Cursor" parent="." unique_id=1865352722 instance=ExtResource("3_on32q")]
+layout_mode = 1
+rotation = 0.0

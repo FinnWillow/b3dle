@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://7drn1i0ufpsb"]
+
+[ext_resource type="Shader" uid="uid://bgylnfy3irmcc" path="res://addons/b3dle/inverse_inside.gdshader" id="1_ldxrm"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_td1xl"]
+shader = ExtResource("1_ldxrm")
+
+[node name="Cursor" type="Control" unique_id=1865352722]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.7853982
+scale = Vector2(0.39999998, 0.39999998)
+pivot_offset = Vector2(32, 32)
+mouse_filter = 2
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1966166092]
+material = SubResource("ShaderMaterial_td1xl")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = -2.0
+offset_right = -10.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(10, 2)
+
+[node name="ColorRect2" type="ColorRect" parent="." unique_id=1329815638]
+material = SubResource("ShaderMaterial_td1xl")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -22.0
+offset_right = 10.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 1.5707964
+pivot_offset = Vector2(10, 2)
+
+[node name="ColorRect3" type="ColorRect" parent="." unique_id=698169004]
+material = SubResource("ShaderMaterial_td1xl")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = 18.0
+offset_right = 10.0
+offset_bottom = 22.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 1.5707964
+pivot_offset = Vector2(10, 2)
+
+[node name="ColorRect4" type="ColorRect" parent="." unique_id=55290648]
+material = SubResource("ShaderMaterial_td1xl")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 10.0
+offset_top = -2.0
+offset_right = 30.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 6.2831855
+pivot_offset = Vector2(10, 2)

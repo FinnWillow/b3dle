@@ -148,6 +148,9 @@ func _gui_input(event: InputEvent) -> void:
 			if bindex == MOUSE_BUTTON_RIGHT:
 				place_prop()
 
+			if bindex == MOUSE_BUTTON_LEFT:
+				select_prop()
+
 		if cam_fly_speed < 1:
 			cam_fly_speed = 1
 
@@ -174,6 +177,7 @@ func place_prop():
 	undo.add_do_method(root, "add_child", box_inst)
 	undo.add_do_property(box_inst, "owner", root)
 	undo.add_do_property(box_inst, "global_position", goes)
+	undo.add_do_property(box_inst, "name", box_inst.name)
 	undo.add_do_reference(box_inst)
 	undo.add_undo_method(root, "remove_child", box_inst)
 	undo.commit_action()
@@ -196,6 +200,18 @@ func delete_prop():
 	undo.add_undo_method(root, "add_child", box)
 	undo.add_undo_property(box, "owner", root)
 	undo.commit_action()
+
+func select_prop():
+	if not is_in_edit_mode: return
+
+	var out = cast_crosshair()
+	if not out: return
+
+	var col: Node = out["collider"]
+	var sel = EditorInterface.get_selection()
+	sel.clear()
+	sel.add_node(col)
+
 
 func reset_flags():
 	is_in_edit_mode = false

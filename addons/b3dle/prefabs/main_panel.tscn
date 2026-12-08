@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://gsqrf64arsvj"]
 
-[ext_resource type="Theme" uid="uid://ckk3xufscpaei" path="res://addons/b3dle/theme.tres" id="1_1kv6b"]
-[ext_resource type="Script" uid="uid://bse331pa5bgbb" path="res://addons/b3dle/scene_controller.gd" id="1_dcebi"]
-[ext_resource type="PackedScene" uid="uid://7drn1i0ufpsb" path="res://addons/b3dle/cursor.tscn" id="3_on32q"]
+[ext_resource type="Theme" uid="uid://ckk3xufscpaei" path="res://addons/b3dle/visual/theme.tres" id="1_1kv6b"]
+[ext_resource type="Script" uid="uid://1tw7uhrqbcqy" path="res://addons/b3dle/core/scene_controller.gd" id="1_dcebi"]
+[ext_resource type="PackedScene" uid="uid://7drn1i0ufpsb" path="res://addons/b3dle/prefabs/cursor.tscn" id="3_on32q"]
+[ext_resource type="PackedScene" uid="uid://dufvyvugbojqy" path="res://addons/b3dle/prefabs/box.tscn" id="4_xwbjw"]
 
 [node name="Main Panel" type="Control" unique_id=551977085]
 layout_mode = 3
@@ -111,3 +112,9 @@ vertical_alignment = 1
 [node name="Cursor" parent="." unique_id=1865352722 instance=ExtResource("3_on32q")]
 layout_mode = 1
 rotation = 0.0
+
+[node name="Box" type="StaticBody3D" parent="." unique_id=760188497 instance=ExtResource("4_xwbjw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5472512, 1.098306, 0.08247244)
+
+[node name="Box2" type="StaticBody3D" parent="." unique_id=1391891926 instance=ExtResource("4_xwbjw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5341625, 2.0983062, 0.23890018)

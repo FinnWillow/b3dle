@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://7drn1i0ufpsb"]
 
-[ext_resource type="Shader" uid="uid://bgylnfy3irmcc" path="res://addons/b3dle/inverse_inside.gdshader" id="1_ldxrm"]
+[ext_resource type="Shader" uid="uid://lbyfh736n38e" path="res://addons/b3dle/visual/inverse_inside.gdshader" id="1_ldxrm"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_td1xl"]
 shader = ExtResource("1_ldxrm")

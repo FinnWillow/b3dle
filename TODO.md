@@ -1,5 +1,11 @@
 
-# Now:
+# Now (07/12/26):
+
+- [ ] Find out what is wrong with the current project structure
+- [ ] Break everything apart into non working modules where all the code should go
+- [ ] Start moving everything into their proper place
+
+# 06/12/26:
 
 - [x] fix indentation
 - [x] readme and roadmap
@@ -15,9 +21,12 @@
 
 # Bugs:
 - [x] the cheat sheet panel looks different in the inspector compared to in the actual level editor.
-- [x] text in that panel is outdated.
 - [x] the scroll up/down row is indented wrong.
 - [x] signal error to be fixed (appears in the output whenever i switch tabs).
 - [x] the edit mode key can be spammed by holding down the key, resulting in flicker.
 - [ ] switch out the system Jetbrains Mono font for the godot one (must be done using code)
 - [ ] font size scaling missmatch on larger/smaller screens (code fix)
+- [ ] text in that panel is outdated.
+- [ ] pitch clamp ignores sensitivity, and it uses pixel units instead of radians/deg
+- [ ] last_cam_speed makes speed label pop up the first time you enter edit mode (because it starts out as 0)
+- [ ] typos

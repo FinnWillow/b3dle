@@ -1,6 +1,15 @@
 @tool
 extends SubViewportContainer
-const Util = preload("res://addons/b3dle/util.gd")
+
+"""
+The input handler of the plugin.
+
+It should be the place where all the keybinds are handled,
+not only now but in the future as well. You should not have
+the need to enter this file to add new keybinds.
+"""
+
+const Util = preload("res://addons/b3dle/core/util.gd")
 
 @export var prev_world: Node3D
 @export var camera: Camera3D
@@ -10,7 +19,7 @@ const Util = preload("res://addons/b3dle/util.gd")
 @export var cam_sensitivity: float = 1
 @export var ghost_distance: float = 5
 
-const Box = preload("res://addons/b3dle/box.tscn")
+const Box = preload("res://addons/b3dle/prefabs/box.tscn")
 const FRAME_STEP = 60.0 / 10000.0
 const MAX_CAST_DIST = 1000.0
 
@@ -150,7 +159,7 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton:
 		var bindex = event.button_index
 		if is_in_edit_mode and event.is_pressed():
-			if is_control and bindex == MOUSE_BUTTON_WHEEL_UP:
+			if is_control and bindex == MOUSE_BUTTON_WHEEL_DOWN:
 				scrolled = true
 				cam_fly_speed *= 1.1
 			if is_control and bindex == MOUSE_BUTTON_WHEEL_DOWN:

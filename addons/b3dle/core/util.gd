@@ -1,3 +1,9 @@
+"""
+General purpose vector transform utilities.
+
+The file might be renamed.
+"""
+
 const EYE_EPS = 0.000001
 
 static func flatten(axis: Vector3, source: Vector3) -> Vector3:

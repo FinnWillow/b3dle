@@ -1,8 +1,17 @@
 @tool
 extends EditorPlugin
 
-const MAIN_PANEL_PKS: PackedScene = preload("res://addons/b3dle/main_panel.tscn")
-const scene_controller = preload("res://addons/b3dle/scene_controller.gd")
+"""
+The entry point of the plugin.
+
+This should only create the required code and references 
+and pass the baton to a core that handles everything else
+"""
+
+const MAIN_PANEL_PKS: PackedScene = preload("res://addons/b3dle/prefabs/main_panel.tscn")
+const scene_controller = preload("res://addons/b3dle/core/scene_controller.gd")
+const Core = preload("res://addons/b3dle/core/core.gd")
+
 var main_panel: Control
 var viewport: SubViewportContainer
 var controller: scene_controller
@@ -14,6 +23,7 @@ func _enter_tree() -> void:
 	# instantiate the panel
 	main_panel = MAIN_PANEL_PKS.instantiate()
 	EditorInterface.get_editor_main_screen().add_child(main_panel)
+	Core.enter(main_panel)
 
 	# grab needed references
 	viewport = main_panel.find_child("View Container")
@@ -30,27 +40,14 @@ func _enter_tree() -> void:
 	_make_visible(false)
 
 func _exit_tree() -> void:
-	if (!main_panel): return
-	main_panel.queue_free()
+	Core.exit()
 
 
 func _has_main_screen() -> bool:
 	return true
 
 func _make_visible(visible: bool) -> void:
-	# handle the main panel
-	if not main_panel: return
-	main_panel.visible = visible
-
-	# handle the plugin world
-	if preview:
-		preview.visible = visible
-
-
-	# handle the viewport focus grab.
-	if viewport and visible:
-		viewport.grab_focus()
-		return
+	Core.make_visible(visible)
 		
 func _get_plugin_name() -> String:
 	return "Level Editor"

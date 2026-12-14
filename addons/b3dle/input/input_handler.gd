@@ -2,11 +2,14 @@
 extends SubViewportContainer
 
 var block_events: bool = false
+
 var down: Dictionary[Key, int] = {}
-var held: Array[MouseButton] = []
+var held: Array[Key] = []
 var up: Dictionary[Key, int] = {}
+
 var mouse_delta: Vector2
 var mouse_frame: int
+
 var mouse_down: Dictionary[MouseButton, int] = {}
 var mouse_held: Array[MouseButton] = []
 var mouse_up: Dictionary[MouseButton, int] = {}

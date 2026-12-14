@@ -1,11 +1,15 @@
 
-# Now (07/12/26):
 
-- [ ] Find out what is wrong with the current project structure
-- [ ] Break everything apart into non working modules where all the code should go
+
+# [ NOW ] of M2:
+
+- [x] Find out what is wrong with the current project structure
+- [ ] Break everything apart into working modules where all the code should go
 - [ ] Start moving everything into their proper place
 
-# 06/12/26:
+
+
+# of M1:
 
 - [x] fix indentation
 - [x] readme and roadmap

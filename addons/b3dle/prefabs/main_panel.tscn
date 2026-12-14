@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://gsqrf64arsvj"]
 
 [ext_resource type="Theme" uid="uid://ckk3xufscpaei" path="res://addons/b3dle/visual/theme.tres" id="1_1kv6b"]
-[ext_resource type="Script" uid="uid://1tw7uhrqbcqy" path="res://addons/b3dle/core/scene_controller.gd" id="1_dcebi"]
+[ext_resource type="Script" uid="uid://bux21m8f4dook" path="res://addons/b3dle/core/core.gd" id="2_xwbjw"]
 [ext_resource type="PackedScene" uid="uid://7drn1i0ufpsb" path="res://addons/b3dle/prefabs/cursor.tscn" id="3_on32q"]
-[ext_resource type="PackedScene" uid="uid://dufvyvugbojqy" path="res://addons/b3dle/prefabs/box.tscn" id="4_xwbjw"]
+[ext_resource type="Script" uid="uid://xt2j42ol11pw" path="res://addons/b3dle/core/camera.gd" id="3_xwbjw"]
 
-[node name="Main Panel" type="Control" unique_id=551977085]
+[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("viewport")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -16,8 +16,10 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
 theme = ExtResource("1_1kv6b")
+script = ExtResource("2_xwbjw")
+viewport = NodePath("View Container")
 
-[node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283 node_paths=PackedStringArray("prev_world", "camera", "cheat_sheet", "cam_speed_label")]
+[node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,12 +28,6 @@ grow_horizontal = 2
 grow_vertical = 2
 focus_mode = 2
 stretch = true
-script = ExtResource("1_dcebi")
-prev_world = NodePath("View/3D World")
-camera = NodePath("View/3D World/Camera")
-cheat_sheet = NodePath("../Cheat Sheet Panel")
-cam_speed_label = NodePath("../Cam Speed Label")
-cam_fly_speed = 6.0
 
 [node name="View" type="SubViewport" parent="View Container" unique_id=198721509]
 handle_input_locally = false
@@ -42,6 +38,7 @@ render_target_update_mode = 4
 
 [node name="Camera" type="Camera3D" parent="View Container/View/3D World" unique_id=459624679]
 transform = Transform3D(0.70710677, -0.1830127, 0.68301266, 0, 0.9659258, 0.25881904, -0.70710677, -0.1830127, 0.68301266, 4, 2, 4)
+script = ExtResource("3_xwbjw")
 
 [node name="Cheat Sheet Panel" type="PanelContainer" parent="." unique_id=1537910508]
 propagate_maximum_size = false
@@ -112,9 +109,3 @@ vertical_alignment = 1
 [node name="Cursor" parent="." unique_id=1865352722 instance=ExtResource("3_on32q")]
 layout_mode = 1
 rotation = 0.0
-
-[node name="Box" type="StaticBody3D" parent="." unique_id=760188497 instance=ExtResource("4_xwbjw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5472512, 1.098306, 0.08247244)
-
-[node name="Box2" type="StaticBody3D" parent="." unique_id=1391891926 instance=ExtResource("4_xwbjw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5341625, 2.0983062, 0.23890018)

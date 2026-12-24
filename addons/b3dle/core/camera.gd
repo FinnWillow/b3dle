@@ -1,94 +1,123 @@
 @tool
 extends Camera3D
 
-const Core = preload("res://addons/b3dle/core/core.gd")
 const Keymap = preload("res://addons/b3dle/input/keymap.gd")
 const IInput = preload("res://addons/b3dle/input/iinput.gd")
 
-@export var core: Core
+const FRAME_STEP = 60.0 / 10000.0
+
 @export var speed_label: RichTextLabel
-@export var iinput: IInput
-@export var fly_speed: float = 3
+@export var speed: float = 3
+@export var sensitivity: float = 10
 
-@onready var forward = Keymap.from_key(iinput, KEY_W)
-@onready var backward = Keymap.from_key(iinput, KEY_S)
-@onready var leftward = Keymap.from_key(iinput, KEY_A)
-@onready var rightward = Keymap.from_key(iinput, KEY_D)
-@onready var down = Keymap.from_key(iinput, KEY_SHIFT)
-@onready var up = Keymap.from_key(iinput, KEY_SPACE)
-@onready var control = Keymap.from_key(iinput, KEY_CTRL)
-@onready var speed_up = Keymap.from_mouse(iinput, MOUSE_BUTTON_WHEEL_UP)
-@onready var speed_down = Keymap.from_mouse(iinput, MOUSE_BUTTON_WHEEL_DOWN)
+var iinput: IInput
+var forward: Keymap 
+var backward: Keymap 
+var leftward: Keymap 
+var rightward: Keymap 
+var down: Keymap
+var up: Keymap
+var control: Keymap
+var speed_up: Keymap
+var speed_down: Keymap
 
-var speed = 3
+var current_speed = 3
 var velocity = Vector3.ZERO
 var last_speed = speed
 var speed_label_tween: Tween
-var scrolled: bool
+var cam_pitch: float
+var cam_yaw: float
+var scrolled = false
 
 func _ready() -> void:
 	cull_mask |= 1 << 25
 
-func _process(delta: float) -> void:
-	if not core.in_edit(): return
-	update_speed()
-	update_position(delta)
+func bind_keys(iinput: IInput):
+	self.iinput = iinput
 
-func update_position(delta: float):
-	# set up
+	forward = Keymap.from_key(iinput, KEY_W)
+	backward = Keymap.from_key(iinput, KEY_S)
+	leftward = Keymap.from_key(iinput, KEY_A)
+	rightward = Keymap.from_key(iinput, KEY_D)
+	down = Keymap.from_key(iinput, KEY_SHIFT)
+	up = Keymap.from_key(iinput, KEY_SPACE)
+	control = Keymap.from_key(iinput, KEY_CTRL)
+	speed_up = Keymap.from_mouse(iinput, MOUSE_BUTTON_WHEEL_UP)
+	speed_down = Keymap.from_mouse(iinput, MOUSE_BUTTON_WHEEL_DOWN)
+	
+
+func move(delta: float):
 	var basis: Basis = global_transform.basis
+
+	apply_speed()
+	move_horizontally(delta)
+	move_vertically(delta)
+	
+	global_position += velocity * delta
+
+func apply_speed():
+	if speed_up.is_just_pressed() and control.is_pressed():
+		speed *= 1.1
+		scrolled = true
+	elif speed_down.is_just_pressed() and control.is_pressed():
+		speed /= 1.1
+		scrolled = true
+
+	if scrolled or not control.is_pressed():
+		current_speed = speed
+	else:
+		current_speed = speed / 2.0
+
+	if current_speed != last_speed:
+		show_speed_label()
+
+	if not control.is_pressed():
+		scrolled = false
+
+	last_speed = current_speed
+
+func move_horizontally(delta: float):
 	var target_vel: Vector3 = Vector3.ZERO
 
-	# move horizontally (sliding)
 	if forward.is_pressed():
-		target_vel -= basis.z.slide(Vector3.UP).normalized() * speed
+		target_vel -= basis.z.slide(Vector3.UP).normalized() * current_speed
 
 	if backward.is_pressed():
-		target_vel += basis.z.slide(Vector3.UP).normalized() * speed
+		target_vel += basis.z.slide(Vector3.UP).normalized() * current_speed
 
 	if leftward.is_pressed():
-		target_vel -= basis.x.slide(Vector3.UP).normalized() * speed
+		target_vel -= basis.x.slide(Vector3.UP).normalized() * current_speed
 
 	if rightward.is_pressed():
-		target_vel += basis.x.slide(Vector3.UP).normalized() * speed
+		target_vel += basis.x.slide(Vector3.UP).normalized() * current_speed
 
-	# calculate the velocity
 	if target_vel != Vector3.ZERO:
 		velocity = target_vel
 	else:
-		var cam_rate: float = speed * 8
+		var cam_rate: float = current_speed * 8
 		velocity = velocity.move_toward(target_vel, cam_rate * delta)
-	
-	# apply velocity
-	global_position += velocity * delta
 
-	# move vertically (with no slide)
+func move_vertically(delta: float):
 	if down.is_pressed() and not control.is_pressed():
-		global_position -= Vector3.UP * speed * delta
+		global_position -= Vector3.UP * current_speed * delta
 
 	if up.is_pressed():
-		global_position += Vector3.UP * speed * delta
+		global_position += Vector3.UP * current_speed * delta
 
-func update_speed():
-	if scrolled or not control.is_pressed():
-		speed = fly_speed
-	else:
-		speed = fly_speed / 2.0
-
-	# show label if speed is different
-	if speed != last_speed:
-		show_speed_label()
-
-	last_speed = speed
+func turn():
+	var mouse_delta = iinput.get_mouse_delta()
+	rotation_degrees.x -= mouse_delta.y * FRAME_STEP * sensitivity
+	rotation_degrees.x = clamp(rotation_degrees.x, -179.9, 179.9)
+	rotation_degrees.y -= mouse_delta.x * FRAME_STEP * sensitivity
 
 func show_speed_label():
-	# set up the label
 	speed_label.visible = true
-	speed_label.text = "Camera Speed: %.1f" % speed
+	speed_label.text = "Camera Speed: %.1f" % current_speed
 	speed_label.modulate.a = 1
 
-	# reset and show the label's tween
-	if speed_label_tween: speed_label_tween.kill()
+	if speed_label_tween:
+		speed_label_tween.kill()
+	
 	speed_label_tween = create_tween()
 	speed_label_tween.tween_interval(3.0)
 	speed_label_tween.tween_property(speed_label, "modulate:a", 0.0, 0.5)

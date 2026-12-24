@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://cu6rr5r3p5pxb" path="res://addons/b3dle/input/iinput.gd" id="3_r4tmk"]
 [ext_resource type="Script" uid="uid://xt2j42ol11pw" path="res://addons/b3dle/core/camera.gd" id="3_xwbjw"]
 
-[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput")]
+[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput", "camera")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,6 +19,7 @@ mouse_filter = 2
 theme = ExtResource("1_1kv6b")
 script = ExtResource("2_xwbjw")
 iinput = NodePath("View Container")
+camera = NodePath("View Container/View/3D World/Camera")
 
 [node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283]
 layout_mode = 1
@@ -38,13 +39,12 @@ render_target_update_mode = 4
 
 [node name="3D World" type="Node3D" parent="View Container/View" unique_id=1285589560]
 
-[node name="Camera" type="Camera3D" parent="View Container/View/3D World" unique_id=459624679 node_paths=PackedStringArray("core", "speed_label", "iinput")]
+[node name="Camera" type="Camera3D" parent="View Container/View/3D World" unique_id=459624679 node_paths=PackedStringArray("speed_label")]
 transform = Transform3D(0.7071068, -0.18301271, 0.6830127, 0, 0.9659259, 0.25881907, -0.7071068, -0.18301271, 0.6830127, 4, 2, 4)
 cull_mask = 34603007
 script = ExtResource("3_xwbjw")
-core = NodePath("../../../..")
 speed_label = NodePath("../../../../Cam Speed Label")
-iinput = NodePath("../../..")
+sensitivity = 10.0
 
 [node name="Cheat Sheet Panel" type="PanelContainer" parent="." unique_id=1537910508]
 propagate_maximum_size = false

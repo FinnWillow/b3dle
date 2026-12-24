@@ -19,10 +19,6 @@ static func from_mouse(iinput: IInput, button: MouseButton) -> Keymap:
 	return new(iinput, Kind.MOUSE, button)
 
 func is_pressed() -> bool:
-	if not iinput: 
-		print("There is no iinput (is_pressed)")
-		return false
-
 	if kind == Kind.KEY:
 		return iinput.is_key_pressed(key)
 	elif kind == Kind.MOUSE:
@@ -31,10 +27,6 @@ func is_pressed() -> bool:
 	return false
 
 func is_just_pressed() -> bool:
-	if not iinput: 
-		print("There is no iinput (is_just_pressed)")
-		return false
-	
 	if kind == Kind.KEY:
 		return iinput.is_key_just_pressed(key)
 	elif kind == Kind.MOUSE:
@@ -43,10 +35,6 @@ func is_just_pressed() -> bool:
 	return false
 
 func is_just_released() -> bool:
-	if not iinput: 
-		print("There is no iinput (is_just_released)")
-		return false
-
 	if kind == Kind.KEY:
 		return iinput.is_key_just_pressed(key)
 	elif kind == Kind.MOUSE:

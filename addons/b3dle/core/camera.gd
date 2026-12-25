@@ -1,8 +1,8 @@
 @tool
 extends Camera3D
 
-const Keymap = preload("res://addons/b3dle/input/keymap.gd")
 const IInput = preload("res://addons/b3dle/input/iinput.gd")
+const Keymap = preload("res://addons/b3dle/input/keymap.gd")
 
 const FRAME_STEP = 60.0 / 10000.0
 
@@ -32,7 +32,7 @@ var scrolled = false
 func _ready() -> void:
 	cull_mask |= 1 << 25
 
-func bind_keys(iinput: IInput):
+func bind_keys(iinput: IInput) -> void:
 	self.iinput = iinput
 
 	forward = Keymap.from_key(iinput, KEY_W)
@@ -46,7 +46,7 @@ func bind_keys(iinput: IInput):
 	speed_down = Keymap.from_mouse(iinput, MOUSE_BUTTON_WHEEL_DOWN)
 	
 
-func move(delta: float):
+func move(delta: float) -> void:
 	var basis: Basis = global_transform.basis
 
 	apply_speed()
@@ -55,13 +55,15 @@ func move(delta: float):
 	
 	global_position += velocity * delta
 
-func apply_speed():
+func apply_speed() -> void:
 	if speed_up.is_just_pressed() and control.is_pressed():
 		speed *= 1.1
 		scrolled = true
 	elif speed_down.is_just_pressed() and control.is_pressed():
 		speed /= 1.1
 		scrolled = true
+
+	if speed < 1: speed = 1
 
 	if scrolled or not control.is_pressed():
 		current_speed = speed
@@ -76,7 +78,7 @@ func apply_speed():
 
 	last_speed = current_speed
 
-func move_horizontally(delta: float):
+func move_horizontally(delta: float) -> void:
 	var target_vel: Vector3 = Vector3.ZERO
 
 	if forward.is_pressed():
@@ -97,20 +99,20 @@ func move_horizontally(delta: float):
 		var cam_rate: float = current_speed * 8
 		velocity = velocity.move_toward(target_vel, cam_rate * delta)
 
-func move_vertically(delta: float):
+func move_vertically(delta: float) -> void:
 	if down.is_pressed() and not control.is_pressed():
 		global_position -= Vector3.UP * current_speed * delta
 
 	if up.is_pressed():
 		global_position += Vector3.UP * current_speed * delta
 
-func turn():
+func turn() -> void:
 	var mouse_delta = iinput.get_mouse_delta()
 	rotation_degrees.x -= mouse_delta.y * FRAME_STEP * sensitivity
 	rotation_degrees.x = clamp(rotation_degrees.x, -179.9, 179.9)
 	rotation_degrees.y -= mouse_delta.x * FRAME_STEP * sensitivity
 
-func show_speed_label():
+func show_speed_label() -> void:
 	speed_label.visible = true
 	speed_label.text = "Camera Speed: %.1f" % current_speed
 	speed_label.modulate.a = 1

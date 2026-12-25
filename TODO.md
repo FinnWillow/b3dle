@@ -4,8 +4,8 @@
 # [ NOW ] of M2:
 
 - [x] Find out what is wrong with the current project structure
-- [ ] Break everything apart into working modules where all the code should go
-- [ ] Start moving everything into their proper place
+- [x] Break everything apart into working modules where all the code should go
+- [x] Start moving everything into their proper place
 
 
 

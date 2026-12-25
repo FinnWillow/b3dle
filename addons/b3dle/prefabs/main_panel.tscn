@@ -2,11 +2,13 @@
 
 [ext_resource type="Theme" uid="uid://ckk3xufscpaei" path="res://addons/b3dle/visual/theme.tres" id="1_1kv6b"]
 [ext_resource type="Script" uid="uid://bux21m8f4dook" path="res://addons/b3dle/core/core.gd" id="2_xwbjw"]
+[ext_resource type="Script" uid="uid://nvtoeuymvg87" path="res://addons/b3dle/core/placer.gd" id="3_3sgmw"]
 [ext_resource type="PackedScene" uid="uid://7drn1i0ufpsb" path="res://addons/b3dle/prefabs/cursor.tscn" id="3_on32q"]
 [ext_resource type="Script" uid="uid://cu6rr5r3p5pxb" path="res://addons/b3dle/input/iinput.gd" id="3_r4tmk"]
 [ext_resource type="Script" uid="uid://xt2j42ol11pw" path="res://addons/b3dle/core/camera.gd" id="3_xwbjw"]
+[ext_resource type="PackedScene" uid="uid://dufvyvugbojqy" path="res://addons/b3dle/prefabs/box.tscn" id="4_3sgmw"]
 
-[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput", "camera")]
+[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput", "camera", "placer", "preview_world")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,6 +22,13 @@ theme = ExtResource("1_1kv6b")
 script = ExtResource("2_xwbjw")
 iinput = NodePath("View Container")
 camera = NodePath("View Container/View/3D World/Camera")
+placer = NodePath("Placer")
+preview_world = NodePath("View Container/View/3D World")
+
+[node name="Placer" type="Node" parent="." unique_id=964087300 node_paths=PackedStringArray("camera")]
+script = ExtResource("3_3sgmw")
+beta_prop = ExtResource("4_3sgmw")
+camera = NodePath("../View Container/View/3D World/Camera")
 
 [node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283]
 layout_mode = 1
@@ -44,7 +53,7 @@ transform = Transform3D(0.7071068, -0.18301271, 0.6830127, 0, 0.9659259, 0.25881
 cull_mask = 34603007
 script = ExtResource("3_xwbjw")
 speed_label = NodePath("../../../../Cam Speed Label")
-sensitivity = 10.0
+speed = 10.0
 
 [node name="Cheat Sheet Panel" type="PanelContainer" parent="." unique_id=1537910508]
 propagate_maximum_size = false

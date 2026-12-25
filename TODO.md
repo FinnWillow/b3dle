@@ -6,6 +6,12 @@
 - [x] Find out what is wrong with the current project structure
 - [x] Break everything apart into working modules where all the code should go
 - [x] Start moving everything into their proper place
+- [ ] Replace help menu with status and helpful info. Help menu is going into the F1 help panel, that shows general
+	documentation. this does not exist for the beta, or m2, and instead is just the current help menu and some extra
+	stuff.
+- [ ] Add editor modes, with default being the current select mode. these are the move, rotate and scale modes.
+- [ ] Add Gysmos for move rotate and scale. for now, only the ones that go from the center, and only in local or
+	global space.
 
 
 

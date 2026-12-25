@@ -1,19 +1,11 @@
 [gd_resource type="Theme" format=3 uid="uid://ckk3xufscpaei"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_on32q"]
-bg_color = Color(0.17641911, 0.17641908, 0.17641908, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0, 0, 0, 1)
+bg_color = Color(0.1764706, 0.1764706, 0.1764706, 0.39215687)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.39215687)
-shadow_size = 1
-shadow_offset = Vector2(8, 8)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_242in"]
 

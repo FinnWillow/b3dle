@@ -60,6 +60,8 @@ ones are the keybinds that work. The rest however either don't work or don't hav
 
 - [X] [R] or [DEL] -> Delete prop under crosshair.
 
+- [ ] [G] -> Toggle ghost select box.
+
 - [ ] [CTRL] + [Z] -> Undo
 
 - [ ] [CTRL] + [SHIFT] + [Z] or [CTRL] + [Y] -> Redo

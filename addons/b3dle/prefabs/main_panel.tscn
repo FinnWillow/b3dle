@@ -7,8 +7,10 @@
 [ext_resource type="Script" uid="uid://cu6rr5r3p5pxb" path="res://addons/b3dle/input/iinput.gd" id="3_r4tmk"]
 [ext_resource type="Script" uid="uid://xt2j42ol11pw" path="res://addons/b3dle/core/camera.gd" id="3_xwbjw"]
 [ext_resource type="PackedScene" uid="uid://dufvyvugbojqy" path="res://addons/b3dle/prefabs/box.tscn" id="4_3sgmw"]
+[ext_resource type="PackedScene" uid="uid://8dypyo4l51xx" path="res://addons/b3dle/prefabs/selection_box.tscn" id="5_kjf60"]
+[ext_resource type="PackedScene" uid="uid://begpkpki2uld5" path="res://addons/b3dle/prefabs/ghost_box.tscn" id="6_k4a23"]
 
-[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput", "camera", "placer", "preview_world")]
+[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput", "camera", "placer", "preview_world", "info_panel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,10 +26,13 @@ iinput = NodePath("View Container")
 camera = NodePath("View Container/View/3D World/Camera")
 placer = NodePath("Placer")
 preview_world = NodePath("View Container/View/3D World")
+info_panel = NodePath("Cheat Sheet Panel/MarginContainer/Text")
 
 [node name="Placer" type="Node" parent="." unique_id=964087300 node_paths=PackedStringArray("camera")]
 script = ExtResource("3_3sgmw")
 beta_prop = ExtResource("4_3sgmw")
+select_box = ExtResource("5_kjf60")
+ghost_box = ExtResource("6_k4a23")
 camera = NodePath("../View Container/View/3D World/Camera")
 
 [node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283]
@@ -63,8 +68,8 @@ anchor_left = 0.008333334
 anchor_top = 0.014814815
 anchor_right = 0.008333334
 anchor_bottom = 0.014814815
-offset_right = 509.0
-offset_bottom = 295.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
 theme_type_variation = &"Base_Panel"
 
@@ -79,18 +84,6 @@ theme_override_constants/margin_bottom = 16
 layout_mode = 2
 mouse_filter = 2
 bbcode_enabled = true
-text = "Welcome to B3DLE (Better 3D Level Editor)
-
-[table=2]
-	[cell] [~] [/cell][cell] Enter / Exit edit mode [/cell]
-	[cell] [WASD] [/cell][cell] Move in edit mode [/cell]
-	[cell] [1/2/3/4] [/cell][cell] Select / Move / Rotate / Scale Modes [/cell]
-	[cell] [E] [/cell][cell] Quick Select Menu [/cell]
-	[cell] [Scroll Up/Down] [/cell][cell] Select next/previous hotbar item [/cell]
-	[cell] [Left Click] [/cell][cell] Mode action [/cell]
-	[cell] [Right Click] [/cell][cell] Selection settings [/cell]
-	[cell] [H] [/cell][cell] Hide this panel [/cell]
-[/table]"
 fit_content = true
 scroll_active = false
 autowrap_mode = 0

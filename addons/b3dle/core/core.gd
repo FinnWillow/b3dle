@@ -5,6 +5,7 @@ const IInput = preload("res://addons/b3dle/input/iinput.gd")
 const Keymap = preload("res://addons/b3dle/input/keymap.gd")
 const Camera = preload("res://addons/b3dle/core/camera.gd")
 const Placer = preload("res://addons/b3dle/core/placer.gd")
+const Selector = preload("res://addons/b3dle/core/selector.gd")
 
 const Mode: Dictionary = {
 	SELECT = "Select",
@@ -16,6 +17,7 @@ const Mode: Dictionary = {
 @export var iinput: IInput
 @export var camera: Camera
 @export var placer: Placer
+@export var selector: Selector
 @export var preview_world: Node3D
 @export var info_panel: RichTextLabel
 
@@ -27,12 +29,20 @@ var switch_select_mode: Keymap
 var switch_move_mode: Keymap
 var switch_rotate_mode: Keymap
 var switch_scale_mode: Keymap
+var ur_ctrl: Keymap
+var ur_shift: Keymap
+var ur_z: Keymap
+var ur_y: Keymap
 
 var edit_mode: bool = false
 var mode = Mode.SELECT
+var ur_helper: EditorUndoRedoManager
 
 func enter(plugin: EditorPlugin) -> void:
 	self.plugin = plugin
+	ur_helper = plugin.get_undo_redo()
+
+	iinput.focus_lost.connect(close_edit)
 
 	toggle_edit_mode = Keymap.from_key(iinput, KEY_QUOTELEFT)
 	exit_edit_mode = Keymap.from_key(iinput, KEY_ESCAPE)
@@ -40,13 +50,23 @@ func enter(plugin: EditorPlugin) -> void:
 	switch_move_mode   = Keymap.from_key(iinput, KEY_2)
 	switch_rotate_mode = Keymap.from_key(iinput, KEY_3)
 	switch_scale_mode  = Keymap.from_key(iinput, KEY_4)
+	ur_ctrl = Keymap.from_key(iinput, KEY_CTRL)
+	ur_shift = Keymap.from_key(iinput, KEY_SHIFT)
+	ur_y = Keymap.from_key(iinput, KEY_Y)
+	ur_z = Keymap.from_key(iinput, KEY_Z)
 
 	camera.bind_keys(iinput)
-	placer.start(preview_world)
+	
 	placer.bind_keys(iinput)
-	placer.ur_helper = plugin.get_undo_redo()
+	placer.start(preview_world)
+	placer.ur_helper = ur_helper
+
+	selector.bind_keys(iinput)
+	selector.start(preview_world)
+	selector.ur_helper = ur_helper
 
 func run(delta: float) -> void:
+	if not visible: return
 	run_keys()
 
 	iinput.set_block_events(edit_mode)
@@ -57,8 +77,16 @@ func run(delta: float) -> void:
 		camera.move(delta)
 		camera.turn()
 		placer.run()
+		selector.run()
+
+		if check_redo(): redo_action()
+		elif check_undo(): undo_action()
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func close_edit():
+	edit_mode = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func fill_editor_mode_panel() -> void:
 	info_panel.text = ""
@@ -67,6 +95,8 @@ func fill_editor_mode_panel() -> void:
 func make_visible(visible: bool) -> void:
 	self.visible = visible
 	make_viewport_visible(visible)
+	preview_world.visible = visible
+	close_edit()
 
 func make_viewport_visible(visible: bool) -> void:
 	if not iinput: return
@@ -87,4 +117,29 @@ func run_keys() -> void:
 	if switch_move_mode.is_just_pressed(): mode = Mode.MOVE
 	if switch_rotate_mode.is_just_pressed(): mode = Mode.ROTATE
 	if switch_scale_mode.is_just_pressed(): mode = Mode.SCALE
+
+func check_undo() -> bool:
+	return ur_ctrl.is_pressed() and ur_z.is_just_pressed()
+
+func check_redo() -> bool:
+	return (
+		ur_ctrl.is_pressed() and ur_shift.is_pressed() and ur_z.is_just_pressed()
+	) or (
+		ur_ctrl.is_pressed() and ur_y.is_just_pressed()
+	)
+
+func undo_action() -> void:
+	var root = EditorInterface.get_edited_scene_root()
+	if not root: return
+
+	var id = ur_helper.get_object_history_id(root)
+	ur_helper.get_history_undo_redo(id).undo()
+	
+
+func redo_action() -> void:
+	var root = EditorInterface.get_edited_scene_root()
+	if not root: return
+
+	var id = ur_helper.get_object_history_id(root)
+	ur_helper.get_history_undo_redo(id).redo()
 

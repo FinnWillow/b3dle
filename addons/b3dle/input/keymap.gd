@@ -36,8 +36,8 @@ func is_just_pressed() -> bool:
 
 func is_just_released() -> bool:
 	if kind == Kind.KEY:
-		return iinput.is_key_just_pressed(key)
+		return iinput.is_key_just_released(key)
 	elif kind == Kind.MOUSE:
-		return iinput.is_mouse_just_pressed(key)
+		return iinput.is_mouse_just_released(key)
 	
 	return false

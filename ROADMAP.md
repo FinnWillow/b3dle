@@ -19,25 +19,28 @@
 	* Note: Keep scalability and ease of work in mind. you dont want adding a new feature to be a pain.
 	* [x] Reorganize the folder structure inside the b3dle folder
 
-- [ ] Hotbar
-- [ ] Move, Rotate, Scale
+- [ ] Grid snap in settings
+- [ ] Hotbar items in settings
+- [ ] Basic hotbar view
+- [ ] Move, Rotate, Scale (global space)
 	* [ ] Cube is resided through its mesh and collision size, not node scale.
 - [x] Undo and Redo
 
 # Milestone 3:
 
-- [ ] Playtest [M1](#milestone-1)
-- [ ] Playtest [M2](#milestone-2)
+- [ ] In-game playtesting, including "play from here".
 
 # Beta release:
 
 - [ ] Build the factory's BETA level in B3DLE and ship it. 
 	* [ ] B3DLE v1.0.0 is considered done when that level can be built in it.
 
-
 # Post beta:
 
-- [ ] Mesh editing
+- [ ] Mesh editing 
+	* [ ] face, edge and vertex context transforms
+	* Note: all three have move, face and edge have rotate, and scale is only on the face.
+- [ ] Local space transforms
 - [ ] Per face textures
 - [ ] Extrude, Bevel, cut
 - [ ] UV editing

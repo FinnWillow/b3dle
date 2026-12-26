@@ -8,9 +8,10 @@
 [ext_resource type="Script" uid="uid://xt2j42ol11pw" path="res://addons/b3dle/core/camera.gd" id="3_xwbjw"]
 [ext_resource type="PackedScene" uid="uid://dufvyvugbojqy" path="res://addons/b3dle/prefabs/box.tscn" id="4_3sgmw"]
 [ext_resource type="PackedScene" uid="uid://8dypyo4l51xx" path="res://addons/b3dle/prefabs/selection_box.tscn" id="5_kjf60"]
+[ext_resource type="Script" uid="uid://b48cs1ck4qyrw" path="res://addons/b3dle/core/selector.gd" id="6_jo30h"]
 [ext_resource type="PackedScene" uid="uid://begpkpki2uld5" path="res://addons/b3dle/prefabs/ghost_box.tscn" id="6_k4a23"]
 
-[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput", "camera", "placer", "preview_world", "info_panel")]
+[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput", "camera", "placer", "selector", "preview_world", "info_panel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,14 +26,20 @@ script = ExtResource("2_xwbjw")
 iinput = NodePath("View Container")
 camera = NodePath("View Container/View/3D World/Camera")
 placer = NodePath("Placer")
+selector = NodePath("Selector")
 preview_world = NodePath("View Container/View/3D World")
 info_panel = NodePath("Cheat Sheet Panel/MarginContainer/Text")
 
-[node name="Placer" type="Node" parent="." unique_id=964087300 node_paths=PackedStringArray("camera")]
+[node name="Placer" type="Node" parent="." unique_id=964087300 node_paths=PackedStringArray("camera", "selector")]
 script = ExtResource("3_3sgmw")
 beta_prop = ExtResource("4_3sgmw")
-select_box = ExtResource("5_kjf60")
 ghost_box = ExtResource("6_k4a23")
+camera = NodePath("../View Container/View/3D World/Camera")
+selector = NodePath("../Selector")
+
+[node name="Selector" type="Node" parent="." unique_id=215197973 node_paths=PackedStringArray("camera")]
+script = ExtResource("6_jo30h")
+select_box = ExtResource("5_kjf60")
 camera = NodePath("../View Container/View/3D World/Camera")
 
 [node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283]

@@ -14,6 +14,8 @@ var mouse_down: Dictionary[MouseButton, int] = {}
 var mouse_held: Array[MouseButton] = []
 var mouse_up: Dictionary[MouseButton, int] = {}
 
+signal focus_lost
+
 ## Returns [code]true[/code] only on the frame where [param key] was pressed.
 func is_key_just_pressed(key: Key) -> bool:
 	return key in down and down[key] == Engine.get_process_frames()
@@ -62,6 +64,11 @@ func _gui_input(event: InputEvent) -> void:
 
 	if block_events:
 		accept_event()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_FOCUS_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		clear()
+		focus_lost.emit()
 
 func check_in(
 	event: InputEvent, 

@@ -5,6 +5,7 @@ const IInput = preload("res://addons/b3dle/input/iinput.gd")
 const Keymap = preload("res://addons/b3dle/input/keymap.gd")
 
 const FRAME_STEP = 60.0 / 10000.0
+const MAX_CAST_DIST = 1000.0
 
 @export var speed_label: RichTextLabel
 @export var speed: float = 3
@@ -44,7 +45,6 @@ func bind_keys(iinput: IInput) -> void:
 	control = Keymap.from_key(iinput, KEY_CTRL)
 	speed_up = Keymap.from_mouse(iinput, MOUSE_BUTTON_WHEEL_UP)
 	speed_down = Keymap.from_mouse(iinput, MOUSE_BUTTON_WHEEL_DOWN)
-	
 
 func move(delta: float) -> void:
 	var basis: Basis = global_transform.basis
@@ -109,7 +109,7 @@ func move_vertically(delta: float) -> void:
 func turn() -> void:
 	var mouse_delta = iinput.get_mouse_delta()
 	rotation_degrees.x -= mouse_delta.y * FRAME_STEP * sensitivity
-	rotation_degrees.x = clamp(rotation_degrees.x, -179.9, 179.9)
+	rotation_degrees.x = clamp(rotation_degrees.x, -90.0, 90.0)
 	rotation_degrees.y -= mouse_delta.x * FRAME_STEP * sensitivity
 
 func show_speed_label() -> void:
@@ -124,3 +124,13 @@ func show_speed_label() -> void:
 	speed_label_tween.tween_interval(3.0)
 	speed_label_tween.tween_property(speed_label, "modulate:a", 0.0, 0.5)
 	speed_label_tween.tween_callback(speed_label.hide)
+
+func cast(from, dir, dist) -> Dictionary:
+	var querry = PhysicsRayQueryParameters3D.create(from, from + dir * dist)
+	var out = get_world_3d().direct_space_state.intersect_ray(querry)
+	return out
+
+func cast_crosshair() -> Dictionary:
+	var from = global_position
+	var out = cast(from, -global_basis.z, MAX_CAST_DIST)
+	return out

@@ -6,6 +6,9 @@ const Keymap = preload("res://addons/b3dle/input/keymap.gd")
 const Camera = preload("res://addons/b3dle/core/camera.gd")
 const Placer = preload("res://addons/b3dle/core/placer.gd")
 const Selector = preload("res://addons/b3dle/core/selector.gd")
+const Settings = preload("res://addons/b3dle/core/settings.gd")
+
+const SETTINGS_RES = "res://b3dle_settings.tres"
 
 const Mode: Dictionary = {
 	SELECT = "Select",
@@ -21,8 +24,8 @@ const Mode: Dictionary = {
 @export var preview_world: Node3D
 @export var info_panel: RichTextLabel
 
-@onready var plugin: EditorPlugin
-
+var settings: Settings
+var plugin: EditorPlugin
 var toggle_edit_mode: Keymap
 var exit_edit_mode: Keymap
 var switch_select_mode: Keymap
@@ -41,8 +44,14 @@ var ur_helper: EditorUndoRedoManager
 func enter(plugin: EditorPlugin) -> void:
 	self.plugin = plugin
 	ur_helper = plugin.get_undo_redo()
-
 	iinput.focus_lost.connect(close_edit)
+
+	if ResourceLoader.exists(SETTINGS_RES):
+		settings = load(SETTINGS_RES)
+	else:
+		settings = Settings.new()
+		ResourceSaver.save(settings, SETTINGS_RES)
+		EditorInterface.get_resource_filesystem().update_file(SETTINGS_RES)
 
 	toggle_edit_mode = Keymap.from_key(iinput, KEY_QUOTELEFT)
 	exit_edit_mode = Keymap.from_key(iinput, KEY_ESCAPE)
@@ -56,6 +65,7 @@ func enter(plugin: EditorPlugin) -> void:
 	ur_z = Keymap.from_key(iinput, KEY_Z)
 
 	camera.bind_keys(iinput)
+	camera.settings = settings
 	
 	placer.bind_keys(iinput)
 	placer.start(preview_world)
@@ -83,10 +93,16 @@ func run(delta: float) -> void:
 		elif check_undo(): undo_action()
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if iinput.is_mouse_just_pressed(MOUSE_BUTTON_LEFT):
+			EditorInterface.get_selection().clear()
+			show_settings()
 
 func close_edit():
+	if edit_mode == false: return
+
 	edit_mode = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	show_settings()
 
 func fill_editor_mode_panel() -> void:
 	info_panel.text = ""
@@ -108,10 +124,11 @@ func make_viewport_visible(visible: bool) -> void:
 
 func run_keys() -> void:
 	if exit_edit_mode.is_just_pressed():
-		edit_mode = false
+		close_edit()
 
 	if toggle_edit_mode.is_just_pressed():
-		edit_mode = !edit_mode
+		if edit_mode: close_edit()
+		else: edit_mode = true
 
 	if switch_select_mode.is_just_pressed(): mode = Mode.SELECT
 	if switch_move_mode.is_just_pressed(): mode = Mode.MOVE
@@ -143,3 +160,6 @@ func redo_action() -> void:
 	var id = ur_helper.get_object_history_id(root)
 	ur_helper.get_history_undo_redo(id).redo()
 
+func show_settings() -> void:
+	if EditorInterface.get_selection().get_selected_nodes().is_empty():
+		EditorInterface.inspect_object(settings)

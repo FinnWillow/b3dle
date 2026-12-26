@@ -3,13 +3,12 @@ extends Camera3D
 
 const IInput = preload("res://addons/b3dle/input/iinput.gd")
 const Keymap = preload("res://addons/b3dle/input/keymap.gd")
+const Settings = preload("res://addons/b3dle/core/settings.gd")
 
 const FRAME_STEP = 60.0 / 10000.0
 const MAX_CAST_DIST = 1000.0
 
 @export var speed_label: RichTextLabel
-@export var speed: float = 3
-@export var sensitivity: float = 10
 
 var iinput: IInput
 var forward: Keymap 
@@ -22,9 +21,10 @@ var control: Keymap
 var speed_up: Keymap
 var speed_down: Keymap
 
-var current_speed = 3
-var velocity = Vector3.ZERO
-var last_speed = speed
+var settings: Settings
+var velocity: Vector3
+var current_speed: float
+var last_speed: float
 var speed_label_tween: Tween
 var cam_pitch: float
 var cam_yaw: float
@@ -57,41 +57,31 @@ func move(delta: float) -> void:
 
 func apply_speed() -> void:
 	if speed_up.is_just_pressed() and control.is_pressed():
-		speed *= 1.1
+		settings.camera_speed *= 1.1
 		scrolled = true
+		ResourceSaver.save(settings, settings.resource_path)
 	elif speed_down.is_just_pressed() and control.is_pressed():
-		speed /= 1.1
+		settings.camera_speed /= 1.1
 		scrolled = true
+		ResourceSaver.save(settings, settings.resource_path)
 
-	if speed < 1: speed = 1
+	if settings.camera_speed < 1: settings.camera_speed = 1
 
-	if scrolled or not control.is_pressed():
-		current_speed = speed
-	else:
-		current_speed = speed / 2.0
+	if scrolled or not control.is_pressed(): current_speed = settings.camera_speed
+	else: current_speed = settings.camera_speed / 2.0
 
-	if current_speed != last_speed:
-		show_speed_label()
-
-	if not control.is_pressed():
-		scrolled = false
+	if current_speed != last_speed: show_speed_label()
+	if not control.is_pressed(): scrolled = false
 
 	last_speed = current_speed
 
 func move_horizontally(delta: float) -> void:
 	var target_vel: Vector3 = Vector3.ZERO
 
-	if forward.is_pressed():
-		target_vel -= basis.z.slide(Vector3.UP).normalized() * current_speed
-
-	if backward.is_pressed():
-		target_vel += basis.z.slide(Vector3.UP).normalized() * current_speed
-
-	if leftward.is_pressed():
-		target_vel -= basis.x.slide(Vector3.UP).normalized() * current_speed
-
-	if rightward.is_pressed():
-		target_vel += basis.x.slide(Vector3.UP).normalized() * current_speed
+	if forward.is_pressed(): target_vel -= basis.z.slide(Vector3.UP).normalized() * current_speed
+	if backward.is_pressed(): target_vel += basis.z.slide(Vector3.UP).normalized() * current_speed
+	if leftward.is_pressed(): target_vel -= basis.x.slide(Vector3.UP).normalized() * current_speed
+	if rightward.is_pressed(): target_vel += basis.x.slide(Vector3.UP).normalized() * current_speed
 
 	if target_vel != Vector3.ZERO:
 		velocity = target_vel
@@ -108,9 +98,9 @@ func move_vertically(delta: float) -> void:
 
 func turn() -> void:
 	var mouse_delta = iinput.get_mouse_delta()
-	rotation_degrees.x -= mouse_delta.y * FRAME_STEP * sensitivity
+	rotation_degrees.x -= mouse_delta.y * FRAME_STEP * settings.sensitivity
 	rotation_degrees.x = clamp(rotation_degrees.x, -90.0, 90.0)
-	rotation_degrees.y -= mouse_delta.x * FRAME_STEP * sensitivity
+	rotation_degrees.y -= mouse_delta.x * FRAME_STEP * settings.sensitivity
 
 func show_speed_label() -> void:
 	speed_label.visible = true

@@ -4,8 +4,8 @@
 	* [x] Space up, shift down, ctrl = controlled flight
 	* [x] Ctrl+scroll changes flight speed (saved in settings)
 	* [x] Ctrl+shift does not descend.
-- [ ] Settings shown in the inspector when outside edit mode and with nothing selected
-	* [ ] Can be selected via clicking the window outside edit mode.
+- [x] Settings shown in the inspector when outside edit mode and with nothing selected
+	* [x] Can be selected via clicking the window outside edit mode.
 - [x] Put a ghost into the world; right click to place it.
 - [x] Left click selects in node tree + inspector.
 - [x] R deletes

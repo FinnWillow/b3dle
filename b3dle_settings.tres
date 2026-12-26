@@ -1,0 +1,7 @@
+[gd_resource type="Resource" format=3 uid="uid://d0k7d1ed4btr3"]
+
+[ext_resource type="Script" uid="uid://bh52yebk2ob7g" path="res://addons/b3dle/core/settings.gd" id="1_agtdp"]
+
+[resource]
+script = ExtResource("1_agtdp")
+camera_speed = 14.641000000000004

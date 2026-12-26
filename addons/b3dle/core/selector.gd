@@ -32,27 +32,23 @@ func update_sbox() -> void:
 	var nodes = EditorInterface.get_selection().get_selected_nodes()
 	if nodes.is_empty(): return
 
-	var mesh = MeshUtil.find_mesh(nodes[0])
-	if not mesh: return
-	
-	var aabb: AABB = mesh.get_aabb().grow(0.005)
+	var select = nodes[0]
+	if select is not Node3D: return
 
-	var a: Vector3 = aabb.position
-	var b: Vector3 = aabb.end
-	MeshUtil.make_mesh(select_mesh.mesh, a, b)
+	MeshUtil.make_mesh(select_mesh.mesh, MeshUtil.get_node_aabb(select))
 
-	select_mesh.global_transform = mesh.global_transform
+	select_mesh.global_transform = select.global_transform
 	select_mesh.visible = true
 
 func select_prop() -> void:
 	var root = EditorInterface.get_edited_scene_root()
 	if not root: return
 	
-	var out = camera.cast_crosshair()
-	if not out: return
+	var node = prop_under_crosshair()
+	if not node: return
 
 	ur_helper.create_action("Select prop", UndoRedo.MERGE_DISABLE, root)
-	add_select_undo_redo(out["collider"])
+	add_select_undo_redo(node)
 	ur_helper.commit_action()
 
 func add_select_undo_redo(node: Node = null):
@@ -66,3 +62,19 @@ func add_select_undo_redo(node: Node = null):
 	ur_helper.add_undo_method(sel, "clear")
 	for n in nodes:
 		ur_helper.add_undo_method(sel, "add_node", n)
+
+func prop_under_crosshair() -> Node:
+	var root = EditorInterface.get_edited_scene_root()
+	if not root: return null
+
+	var out = camera.cast_crosshair()
+	if not out: return null
+
+	var node = out["collider"]
+	while node and node != root:
+		if node.owner == root: return node
+		node = node.get_parent()
+
+	return null 
+
+	

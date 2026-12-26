@@ -64,16 +64,17 @@ func enter(plugin: EditorPlugin) -> void:
 	ur_y = Keymap.from_key(iinput, KEY_Y)
 	ur_z = Keymap.from_key(iinput, KEY_Z)
 
-	camera.bind_keys(iinput)
 	camera.settings = settings
+	camera.bind_keys(iinput)
 	
+	placer.ur_helper = ur_helper
+	placer.settings = settings
 	placer.bind_keys(iinput)
 	placer.start(preview_world)
-	placer.ur_helper = ur_helper
 
+	selector.ur_helper = ur_helper
 	selector.bind_keys(iinput)
 	selector.start(preview_world)
-	selector.ur_helper = ur_helper
 
 func run(delta: float) -> void:
 	if not visible: return

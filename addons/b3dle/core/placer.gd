@@ -6,16 +6,16 @@ const Keymap = preload("res://addons/b3dle/input/keymap.gd")
 const Camera = preload("res://addons/b3dle/core/camera.gd")
 const MeshUtil = preload("res://addons/b3dle/core/mesh_util.gd")
 const Selector = preload("res://addons/b3dle/core/selector.gd")
+const Settings = preload("res://addons/b3dle/core/settings.gd")
 
-const TEMP_GRID_SNAP = 0.1
-
-@export var beta_prop: PackedScene
 @export var ghost_box: PackedScene
 @export var camera: Camera
 @export var selector: Selector
 @export var select_dist: float = 5
 
+var current: int = 1
 var ur_helper: EditorUndoRedoManager
+var settings: Settings
 var place: Keymap
 var delete: Array[Keymap] = []	# 0 or 1
 var toggle_ghost: Keymap
@@ -40,12 +40,12 @@ func start(preview_world: Node3D) -> void:
 	ghost.mesh = ImmediateMesh.new()
 	ghost.visible = false
 
-	ghost_aabb = MeshUtil.get_prop_aabb(beta_prop)
+	ghost_aabb = MeshUtil.get_prop_aabb(held_prop())
 
 func run() -> void:
-	if place.is_just_pressed(): place_prop(beta_prop)
+	if place.is_just_pressed(): place_prop(held_prop())
 	
-	if check_delete(): delete_prop(beta_prop)
+	if check_delete(): delete_prop()
 
 	if toggle_ghost.is_just_pressed(): show_ghost = !show_ghost
 	
@@ -53,12 +53,18 @@ func run() -> void:
 	if show_ghost: update_gbox()
 
 # helpers
+func held_prop() -> PackedScene:
+	if settings.hotbar.is_empty(): return null
+	if current > len(settings.hotbar) -1: return null
+
+	return settings.hotbar[current]
+
 func update_gbox() -> void:
 	# first, if the ghost is not visible, dont do anything.
 	if not show_ghost: return
 
 	# finally, if all went well, show the ghost.
-	MeshUtil.make_mesh(ghost.mesh, ghost_aabb.position, ghost_aabb.end)
+	MeshUtil.make_mesh(ghost.mesh, ghost_aabb)
 	ghost.global_position = where_prop_goes()
 
 	ghost.visible = true
@@ -69,10 +75,20 @@ func check_delete() -> bool:
 func where_prop_goes() -> Vector3:
 	var out = camera.cast_crosshair()
 	var goes = camera.global_position + (-camera.global_basis.z * select_dist)
-	if out: goes = out["position"] + out["normal"] * 0.5
-	return snapped(goes, Vector3.ONE * TEMP_GRID_SNAP)
+	if out: 
+		var reach = ghost_aabb.get_support(-out["normal"]).dot(out["normal"])
+		goes = out["position"] - out["normal"] * reach
+	
+	var snap = snapped(goes, Vector3.ONE * settings.grid_snap)
+	if out: 
+		goes = snap - ((snap - goes).dot(out["normal"]) * out["normal"])
+		return goes
+	
+	return snap
 
 func place_prop(prop: PackedScene) -> void:
+	if not prop: return
+
 	var root = EditorInterface.get_edited_scene_root()
 	if not root: return
 
@@ -86,20 +102,28 @@ func place_prop(prop: PackedScene) -> void:
 	selector.add_select_undo_redo(prop_inst)
 	ur_helper.commit_action()
 
-func delete_prop(prop: PackedScene) -> void:
-	var out = camera.cast_crosshair()
-	if not out: return
+func delete_prop() -> void:
+	if settings.hotbar.is_empty(): return
 
-	var prop_inst: Node = out["collider"]
-	if prop_inst.scene_file_path != prop.resource_path: return
+	var prop_inst: Node = selector.prop_under_crosshair()
+	if not prop_inst: return
+
+	var in_list = false
+	for prop in settings.hotbar:
+		if not prop: continue
+		if prop_inst.scene_file_path == prop.resource_path: 
+			in_list = true
+			break
+	
+	if not in_list: return
 
 	var root = EditorInterface.get_edited_scene_root()
 	if not root: return
 
 	ur_helper.create_action("Remove prop")
-	ur_helper.add_do_method(root, "remove_child", prop_inst)
+	ur_helper.add_do_method(prop_inst.get_parent(), "remove_child", prop_inst)
 	ur_helper.add_undo_reference(prop_inst)
-	ur_helper.add_undo_method(root, "add_child", prop_inst)
+	ur_helper.add_undo_method(prop_inst.get_parent(), "add_child", prop_inst)
 	ur_helper.add_undo_property(prop_inst, "owner", root)
 	selector.add_select_undo_redo()
 	ur_helper.commit_action()

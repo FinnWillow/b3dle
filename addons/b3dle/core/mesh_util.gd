@@ -1,25 +1,48 @@
 
-static func get_prop_aabb(prop: PackedScene) -> AABB:
-	var root = prop.instantiate()
-	var mesh = find_mesh(root)
-	
-	var aabb: AABB = AABB()
-	if mesh: aabb = mesh.get_aabb().grow(0.005)
-	
-	root.free()
+static func get_node_aabb(root: Node3D) -> AABB:
+	if not root: return AABB()
+
+	var meshes = find_all_meshes(root)
+	if meshes.is_empty(): return AABB()
+
+	var aabb = null
+	for mesh in meshes:
+		var transform = mesh.transform
+		var parent = mesh.get_parent()
+		if mesh == root:
+			transform = Transform3D()
+		else:
+			while parent != root and parent is Node3D:
+				transform = parent.transform * transform
+				parent = parent.get_parent()
+		
+		if aabb == null: 
+			aabb = transform * mesh.get_aabb()
+		else: 
+			aabb = aabb.merge(transform * mesh.get_aabb())
 	return aabb
 
-static func find_mesh(node: Node) -> MeshInstance3D:
-	if node is MeshInstance3D:
-		return node
-	
+static func find_all_meshes(node: Node) -> Array[MeshInstance3D]:
 	var children = node.find_children("*", "MeshInstance3D")
-	if children.is_empty():
-		return null
+	if node is MeshInstance3D:
+		children = [node] + children
 	
-	return children[0]
+	return children as Array[MeshInstance3D]
 
-static func make_mesh(mesh: ImmediateMesh, a: Vector3, b: Vector3) -> void:
+static func get_prop_aabb(prop: PackedScene) -> AABB:
+	if not prop: return AABB()
+
+	var root = prop.instantiate()
+	var aabb: AABB = AABB()
+	if root is Node3D: aabb = Transform3D(root.basis, Vector3.ZERO) * get_node_aabb(root)
+	root.free()
+
+	return aabb
+
+static func make_mesh(mesh: ImmediateMesh, aabb: AABB) -> void:
+	var a = aabb.grow(0.005).position
+	var b = aabb.grow(0.005).end
+
 	# bottom vertices
 	var bottom_aa = Vector3(a.x, a.y, a.z)
 	var bottom_ab = Vector3(a.x, a.y, b.z)

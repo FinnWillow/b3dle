@@ -19,8 +19,9 @@
 	* Note: Keep scalability and ease of work in mind. you dont want adding a new feature to be a pain.
 	* [x] Reorganize the folder structure inside the b3dle folder
 
-- [ ] Grid snap in settings
+- [x] Grid snap in settings
 - [ ] Hotbar items in settings
+- [ ] Prop selecting with scroll wheel, and the same CRUD as before.
 - [ ] Basic hotbar view
 - [ ] Move, Rotate, Scale (global space)
 	* [ ] Cube is resided through its mesh and collision size, not node scale.

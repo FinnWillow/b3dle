@@ -13,10 +13,13 @@ const Settings = preload("res://addons/b3dle/core/settings.gd")
 @export var selector: Selector
 @export var select_dist: float = 5
 
-var current: int = 1
+var current: int = 0
 var ur_helper: EditorUndoRedoManager
 var settings: Settings
 var place: Keymap
+var control: Keymap
+var next_prop: Keymap
+var prev_prop: Keymap
 var delete: Array[Keymap] = []	# 0 or 1
 var toggle_ghost: Keymap
 var ghost: MeshInstance3D 
@@ -34,6 +37,11 @@ func bind_keys(iinput: IInput) -> void:
 
 	toggle_ghost = Keymap.from_key(iinput, KEY_G)
 
+	control = Keymap.from_key(iinput, KEY_CTRL)
+
+	next_prop = Keymap.from_mouse(iinput, MOUSE_BUTTON_WHEEL_UP)
+	prev_prop = Keymap.from_mouse(iinput, MOUSE_BUTTON_WHEEL_DOWN)
+
 func start(preview_world: Node3D) -> void:
 	ghost = ghost_box.instantiate()
 	preview_world.add_child(ghost)
@@ -44,13 +52,22 @@ func start(preview_world: Node3D) -> void:
 
 func run() -> void:
 	if place.is_just_pressed(): place_prop(held_prop())
-	
 	if check_delete(): delete_prop()
-
 	if toggle_ghost.is_just_pressed(): show_ghost = !show_ghost
-	
+
+	if next_prop.is_just_pressed() and not control.is_pressed(): 
+		current += 1
+		change_ghost()
+	if prev_prop.is_just_pressed() and not control.is_pressed():
+		current -= 1
+		change_ghost()
+
 	ghost.visible = false
 	if show_ghost: update_gbox()
+
+func change_ghost() -> void:
+	current = wrapi(current, 0, len(settings.hotbar))
+	ghost_aabb = MeshUtil.get_prop_aabb(held_prop())
 
 # helpers
 func held_prop() -> PackedScene:

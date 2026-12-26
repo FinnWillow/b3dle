@@ -107,7 +107,13 @@ func close_edit():
 
 func fill_editor_mode_panel() -> void:
 	info_panel.text = ""
-	info_panel.text += "Mode: %s" % mode
+	info_panel.text += "Mode: %s\n" % mode
+
+	if settings.hotbar.is_empty() and placer.current >= len(settings.hotbar): return
+	var current: PackedScene = settings.hotbar[placer.current]
+
+	if not current: return
+	info_panel.text += "Holding: %s\n" % current.resource_path.get_file().get_basename()
 
 func make_visible(visible: bool) -> void:
 	self.visible = visible
@@ -129,7 +135,9 @@ func run_keys() -> void:
 
 	if toggle_edit_mode.is_just_pressed():
 		if edit_mode: close_edit()
-		else: edit_mode = true
+		else: 
+			edit_mode = true
+			placer.change_ghost()
 
 	if switch_select_mode.is_just_pressed(): mode = Mode.SELECT
 	if switch_move_mode.is_just_pressed(): mode = Mode.MOVE

@@ -18,23 +18,3 @@ surface_material_override/0 = SubResource("StandardMaterial3D_m23tm")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1606956536]
 shape = SubResource("BoxShape3D_7o81i")
-
-[node name="StaticBody3D2" type="StaticBody3D" parent="." unique_id=297866914]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57714605, 0.4115932, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D2" unique_id=400780070]
-shape = SubResource("BoxShape3D_7o81i")
-
-[node name="Mesh" type="MeshInstance3D" parent="StaticBody3D2" unique_id=1037611257]
-mesh = SubResource("BoxMesh_7o81i")
-surface_material_override/0 = SubResource("StandardMaterial3D_m23tm")
-
-[node name="StaticBody3D2" type="StaticBody3D" parent="StaticBody3D2" unique_id=810981987]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57714605, 0.4115932, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D2/StaticBody3D2" unique_id=450139495]
-shape = SubResource("BoxShape3D_7o81i")
-
-[node name="Mesh" type="MeshInstance3D" parent="StaticBody3D2/StaticBody3D2" unique_id=720873938]
-mesh = SubResource("BoxMesh_7o81i")
-surface_material_override/0 = SubResource("StandardMaterial3D_m23tm")

@@ -29,6 +29,26 @@ static func find_all_meshes(node: Node) -> Array[MeshInstance3D]:
 	
 	return children as Array[MeshInstance3D]
 
+static func find_all_shapes(node: Node) -> Array[CollisionShape3D]:
+	var children = node.find_children("*", "CollisionShape3D")
+	if node is CollisionShape3D:
+		children = [node] + children
+	
+	return children as Array[CollisionShape3D]
+
+static func find_box_parts(node: Node) -> Array:
+	var node_meshes: Array = find_all_meshes(node)
+	var node_shapes: Array = find_all_shapes(node)
+
+	if (
+		len(node_meshes) == 1 and
+		len(node_shapes) == 1 and
+		node_meshes[0].mesh is BoxMesh and
+		node_shapes[0].shape is BoxShape3D
+	): return [node_meshes[0], node_shapes[0]]
+
+	return []
+
 static func get_prop_aabb(prop: PackedScene) -> AABB:
 	if not prop: return AABB()
 

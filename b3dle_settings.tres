@@ -7,5 +7,4 @@
 [resource]
 script = ExtResource("1_agtdp")
 camera_speed = 16.105100000000004
-grid_snap = 0.0
 hotbar = Array[PackedScene]([ExtResource("1_uvus0"), ExtResource("2_nj788")])

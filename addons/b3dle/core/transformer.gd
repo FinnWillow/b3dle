@@ -5,6 +5,7 @@ const IInput = preload("res://addons/b3dle/input/iinput.gd")
 const Keymap = preload("res://addons/b3dle/input/keymap.gd")
 const Camera = preload("res://addons/b3dle/core/camera.gd")
 const Settings = preload("res://addons/b3dle/core/settings.gd")
+const MeshUtil = preload("res://addons/b3dle/core/mesh_util.gd")
 
 var up: Keymap
 var down: Keymap
@@ -47,6 +48,7 @@ func move() -> void:
 	var nodes: Array[Node3D] = []
 
 	var distance = dir * (1 if settings.grid_snap == 0 else settings.grid_snap)
+	
 	for sel in selections:
 		if sel is not Node3D: continue
 
@@ -55,9 +57,10 @@ func move() -> void:
 		new_transforms.append(transform)
 
 		nodes.append(sel)
-	
 	if not nodes.is_empty():
-		commit_transforms(nodes, new_transforms, "Move selection")
+		ur_helper.create_action("Move selection")
+		add_transforms(nodes, new_transforms)
+		ur_helper.commit_action()
 
 func rotate() -> void:
 	var dir: Vector3 = Vector3.ZERO
@@ -89,9 +92,14 @@ func rotate() -> void:
 		nodes.append(sel)
 	
 	if not nodes.is_empty():
-		commit_transforms(nodes, new_transforms, "Rotate selection")
+		ur_helper.create_action("Rotate selection")
+		add_transforms(nodes, new_transforms)
+		ur_helper.commit_action()
 
 func scale() -> void:
+	var root = EditorInterface.get_edited_scene_root()
+	if not root: return
+
 	var axis: Vector3 = Vector3.ZERO
 	var grow = 0
 
@@ -109,12 +117,18 @@ func scale() -> void:
 
 	var new_transforms: Array[Transform3D] = []
 	var nodes: Array[Node3D] = []
+	var targets: Array[Node3D] = []
 
-	var factor = 1 if settings.scale_snap == 0 else settings.scale_snap
 	for sel in selections:
 		if sel is not Node3D: continue
+		targets.append(sel)
+	
+	if targets.is_empty(): return
 
-		var transform: Transform3D = sel.global_transform
+	ur_helper.create_action("Scale selection")
+	var factor = 1 if settings.scale_snap == 0 else settings.scale_snap
+	for tar in targets:
+		var transform: Transform3D = tar.global_transform
 		var basis: Basis = transform.basis
 		var best_i = 0
 		var best_dot = -1.0
@@ -123,21 +137,44 @@ func scale() -> void:
 			if cur_dot > best_dot:
 				best_i = i
 				best_dot = cur_dot
+		
+		var box_parts = MeshUtil.find_box_parts(tar)
+		if not box_parts.is_empty():
+			var mesh_node: MeshInstance3D = box_parts[0]
+			var shape_node: CollisionShape3D = box_parts[1]
+
+			var new_mesh = mesh_node.mesh.duplicate()
+			var size = new_mesh.size
+			size[best_i] = max(size[best_i] + grow * factor, factor)
+			new_mesh.size = size
+
+			var new_shape = shape_node.shape.duplicate()
+			size = new_shape.size
+			size[best_i] = max(size[best_i] + grow * factor, factor)
+			new_shape.size = size
+
+			ur_helper.add_do_property(mesh_node, "mesh", new_mesh)
+			ur_helper.add_undo_property(mesh_node, "mesh", mesh_node.mesh)
+			ur_helper.add_do_property(shape_node, "shape", new_shape)
+			ur_helper.add_undo_property(shape_node, "shape", shape_node.shape)
 			
-		var old = basis[best_i].length()
-		var new = max(old + grow * factor, factor)
-		basis[best_i] = basis[best_i] * (new / old)
-		transform.basis = basis
-		new_transforms.append(transform)
-
-		nodes.append(sel)
+			if not tar.scene_file_path.is_empty():
+				var was = root.is_editable_instance(tar)
+				ur_helper.add_do_method(root, "set_editable_instance", tar, true)
+				if not was: ur_helper.add_do_method(tar, "set_display_folded", true)
+				ur_helper.add_undo_method(root, "set_editable_instance", tar, was)
+		else:
+			var old = basis[best_i].length()
+			var new = max(old + grow * factor, factor)
+			basis[best_i] = basis[best_i] * (new / old)
+			transform.basis = basis
+			new_transforms.append(transform)
+			nodes.append(tar)
 	
-	if not nodes.is_empty():
-		commit_transforms(nodes, new_transforms, "Scale selection")
+	add_transforms(nodes, new_transforms)
+	ur_helper.commit_action()
 
-func commit_transforms(nodes: Array[Node3D], new_transforms: Array[Transform3D], action_name):
-	ur_helper.create_action(action_name)
+func add_transforms(nodes: Array[Node3D], new_transforms: Array[Transform3D]):
 	for i in range(len(nodes)):
 		ur_helper.add_do_property(nodes[i], "global_transform", new_transforms[i])
 		ur_helper.add_undo_property(nodes[i], "global_transform", nodes[i].global_transform)
-	ur_helper.commit_action()

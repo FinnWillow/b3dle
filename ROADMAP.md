@@ -29,6 +29,8 @@
 
 # Milestone 3:
 
+- [ ] Block out something with B3DLE and note down the points of friction.
+	* Note: said points of friction will go here once i know them.
 - [ ] In-game playtesting, including "play from here".
 
 # Beta release:

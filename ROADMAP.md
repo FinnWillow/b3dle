@@ -23,7 +23,7 @@
 - [x] Hotbar items in settings
 - [x] Prop selecting with scroll wheel, and the same CRUD as before.
 - [x] Basic hotbar view
-- [ ] Move, Rotate, Scale (global space)
+- [x] Move, Rotate, Scale (global space)
 	* [ ] Cube is resided through its mesh and collision size, not node scale.
 - [x] Undo and Redo
 

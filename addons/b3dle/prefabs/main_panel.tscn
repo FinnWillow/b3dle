@@ -9,8 +9,9 @@
 [ext_resource type="PackedScene" uid="uid://8dypyo4l51xx" path="res://addons/b3dle/prefabs/selection_box.tscn" id="5_kjf60"]
 [ext_resource type="Script" uid="uid://b48cs1ck4qyrw" path="res://addons/b3dle/core/selector.gd" id="6_jo30h"]
 [ext_resource type="PackedScene" uid="uid://begpkpki2uld5" path="res://addons/b3dle/prefabs/ghost_box.tscn" id="6_k4a23"]
+[ext_resource type="Script" uid="uid://xu3y6mov4uee" path="res://addons/b3dle/core/transformer.gd" id="7_jo30h"]
 
-[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput", "camera", "placer", "selector", "preview_world", "info_panel")]
+[node name="Main Panel" type="Control" unique_id=551977085 node_paths=PackedStringArray("iinput", "camera", "placer", "selector", "transformer", "preview_world", "info_panel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,6 +27,7 @@ iinput = NodePath("View Container")
 camera = NodePath("View Container/View/3D World/Camera")
 placer = NodePath("Placer")
 selector = NodePath("Selector")
+transformer = NodePath("Transformer")
 preview_world = NodePath("View Container/View/3D World")
 info_panel = NodePath("Info HUD/MarginContainer/Text")
 
@@ -39,6 +41,9 @@ selector = NodePath("../Selector")
 script = ExtResource("6_jo30h")
 select_box = ExtResource("5_kjf60")
 camera = NodePath("../View Container/View/3D World/Camera")
+
+[node name="Transformer" type="Node" parent="." unique_id=1360204437]
+script = ExtResource("7_jo30h")
 
 [node name="View Container" type="SubViewportContainer" parent="." unique_id=509809283]
 layout_mode = 1

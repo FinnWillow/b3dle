@@ -20,9 +20,9 @@
 	* [x] Reorganize the folder structure inside the b3dle folder
 
 - [x] Grid snap in settings
-- [ ] Hotbar items in settings
-- [ ] Prop selecting with scroll wheel, and the same CRUD as before.
-- [ ] Basic hotbar view
+- [x] Hotbar items in settings
+- [x] Prop selecting with scroll wheel, and the same CRUD as before.
+- [x] Basic hotbar view
 - [ ] Move, Rotate, Scale (global space)
 	* [ ] Cube is resided through its mesh and collision size, not node scale.
 - [x] Undo and Redo

@@ -7,6 +7,7 @@ const Camera = preload("res://addons/b3dle/core/camera.gd")
 const Placer = preload("res://addons/b3dle/core/placer.gd")
 const Selector = preload("res://addons/b3dle/core/selector.gd")
 const Settings = preload("res://addons/b3dle/core/settings.gd")
+const Transformer = preload("res://addons/b3dle/core/transformer.gd")
 
 const SETTINGS_RES = "res://b3dle_settings.tres"
 
@@ -21,6 +22,7 @@ const Mode: Dictionary = {
 @export var camera: Camera
 @export var placer: Placer
 @export var selector: Selector
+@export var transformer: Transformer
 @export var preview_world: Node3D
 @export var info_panel: RichTextLabel
 
@@ -76,6 +78,12 @@ func enter(plugin: EditorPlugin) -> void:
 	selector.bind_keys(iinput)
 	selector.start(preview_world)
 
+	transformer.ur_helper = ur_helper
+	transformer.settings = settings
+	transformer.camera = camera
+	transformer.bind_keys(iinput)
+	transformer.start(preview_world)
+
 func run(delta: float) -> void:
 	if not visible: return
 	run_keys()
@@ -84,6 +92,12 @@ func run(delta: float) -> void:
 	fill_editor_mode_panel()
 
 	if edit_mode:
+		placer.can_place = mode == Mode.SELECT
+
+		if mode == Mode.MOVE: transformer.move()
+		if mode == Mode.ROTATE: transformer.rotate()
+		if mode == Mode.SCALE: transformer.scale()
+
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		camera.move(delta)
 		camera.turn()
@@ -109,7 +123,7 @@ func fill_editor_mode_panel() -> void:
 	info_panel.text = ""
 	info_panel.text += "Mode: %s\n" % mode
 
-	if settings.hotbar.is_empty() and placer.current >= len(settings.hotbar): return
+	if settings.hotbar.is_empty() or placer.current >= len(settings.hotbar): return
 	var current: PackedScene = settings.hotbar[placer.current]
 
 	if not current: return

@@ -124,3 +124,11 @@ func cast_crosshair() -> Dictionary:
 	var from = global_position
 	var out = cast(from, -global_basis.z, MAX_CAST_DIST)
 	return out
+
+func forward_axis() -> Vector3:
+	var hfv = Basis(Vector3.UP, rotation.y) * Vector3.FORWARD
+	if abs(hfv.x) > abs(hfv.z): return Vector3(sign(hfv.x), 0, 0)
+	else: return Vector3(0, 0, sign(hfv.z))
+
+func right_axis() -> Vector3:
+	return forward_axis().cross(Vector3.UP)

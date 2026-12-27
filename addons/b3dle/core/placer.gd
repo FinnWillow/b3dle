@@ -25,6 +25,7 @@ var toggle_ghost: Keymap
 var ghost: MeshInstance3D 
 var show_ghost: bool = false
 var ghost_aabb: AABB
+var can_place: bool = false
 
 # public facing run functions
 func bind_keys(iinput: IInput) -> void:
@@ -51,7 +52,7 @@ func start(preview_world: Node3D) -> void:
 	ghost_aabb = MeshUtil.get_prop_aabb(held_prop())
 
 func run() -> void:
-	if place.is_just_pressed(): place_prop(held_prop())
+	if can_place and place.is_just_pressed(): place_prop(held_prop())
 	if check_delete(): delete_prop()
 	if toggle_ghost.is_just_pressed(): show_ghost = !show_ghost
 
@@ -63,7 +64,10 @@ func run() -> void:
 		change_ghost()
 
 	ghost.visible = false
-	if show_ghost: update_gbox()
+	if can_place and show_ghost: 
+		MeshUtil.make_mesh(ghost.mesh, ghost_aabb)
+		ghost.global_position = where_prop_goes()
+		ghost.visible = true
 
 func change_ghost() -> void:
 	current = wrapi(current, 0, len(settings.hotbar))
@@ -75,16 +79,6 @@ func held_prop() -> PackedScene:
 	if current > len(settings.hotbar) -1: return null
 
 	return settings.hotbar[current]
-
-func update_gbox() -> void:
-	# first, if the ghost is not visible, dont do anything.
-	if not show_ghost: return
-
-	# finally, if all went well, show the ghost.
-	MeshUtil.make_mesh(ghost.mesh, ghost_aabb)
-	ghost.global_position = where_prop_goes()
-
-	ghost.visible = true
 
 func check_delete() -> bool:
 	return delete[0].is_just_pressed() or delete[1].is_just_pressed()
